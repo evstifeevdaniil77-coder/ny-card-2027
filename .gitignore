@@ -13,5 +13,6 @@ desktop.ini
 *.bak
 .env
 node_modules/
+qr-out/
 tmp/
 logs/
