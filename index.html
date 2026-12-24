@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="С Новым 2027 годом">
+  <meta property="og:description" content="Открытка и небольшое послание — открой со звуком">
+  <meta property="og:type" content="website">
+  <title>С Новым 2027 годом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,300..500;1,7..72,300..400&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1114;
+      --surface: rgba(237, 235, 230, 0.045);
+      --surface-hover: rgba(237, 235, 230, 0.09);
+      --surface-strong: rgba(237, 235, 230, 0.12);
+      --ink: #EDEBE6;
+      --muted: #98A3AB;
+      --accent-dark: #E0A96D;
+      --accent-light: #8C4B1F;
+      --accent: var(--accent-dark);
+      --glow-opacity: 0.17;
+      --seal-opacity: 0.34;
+      --rule-color: rgba(237, 235, 230, 0.12);
+
+      --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #EEF2F5;
+        --surface: rgba(20, 26, 31, 0.04);
+        --surface-hover: rgba(20, 26, 31, 0.08);
+        --surface-strong: rgba(20, 26, 31, 0.11);
+        --ink: #141A1F;
+        --muted: #52606B;
+        --accent: var(--accent-light);
+        --glow-opacity: 0.14;
+        --seal-opacity: 0.38;
+        --rule-color: rgba(20, 26, 31, 0.14);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: background-color 600ms var(--ease-soft), color 600ms var(--ease-soft);
+    }
+
+    body.mode-card {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.mode-builder {
+      min-height: 100dvh;
+      overflow-y: auto;
+    }
+
+    /* Ambient atmosphere layers */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-glow::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(130vw, 860px);
+      height: min(130vw, 860px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 66%);
+      opacity: var(--glow-opacity);
+      filter: blur(24px);
+      transition: background 900ms var(--ease-soft), opacity 900ms var(--ease-soft);
+      animation: breathe 9.5s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes breathe {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: var(--glow-opacity);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.06);
+        opacity: calc(var(--glow-opacity) * 1.28);
+      }
+    }
+
+    #dust-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .grain-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    .light-wave {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 120vmax;
+      height: 120vmax;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      transform: translate(-50%, -50%) scale(0.06);
+      opacity: 0;
+      background: radial-gradient(circle, transparent 54%, var(--accent) 68%, transparent 74%);
+    }
+
+    .light-wave.is-pulsing {
+      animation: lightWave 880ms var(--ease-out-expo) forwards;
+    }
+
+    @keyframes lightWave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.06);
+        opacity: 0.34;
+      }
+      55% {
+        opacity: 0.16;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Accessible focus */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Card shell (100dvh, 2 states) */
+    .stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* State A: Cover */
+    .cover {
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(34px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 700ms var(--ease-out-expo),
+        transform 750ms var(--ease-out-expo),
+        visibility 750ms step-end;
+      visibility: visible;
+    }
+
+    .stage.is-open .cover {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .cover-spacer {
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .cover-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 560px;
+      margin: auto 0;
+    }
+
+    .seal-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(74vw, 310px);
+      aspect-ratio: 1;
+    }
+
+    .seal-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--accent);
+      opacity: var(--seal-opacity);
+      transition: color 700ms var(--ease-soft);
+      animation: slowTurn 72s linear infinite;
+    }
+
+    @keyframes slowTurn {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cover-year {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 400;
+      font-size: clamp(4.2rem, 16vw, 9rem);
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .cover-invite {
+      margin: clamp(20px, 4vh, 34px) 0 0;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: clamp(0.94rem, 2.6vw, 1.05rem);
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      max-width: 34ch;
+      overflow-wrap: anywhere;
+    }
+
+    .cover-invite strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .cover-actions {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding-top: 12px;
+    }
+
+    /* Ritual open button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color 240ms var(--ease-soft),
+        color 240ms var(--ease-soft),
+        transform 240ms var(--ease-out-expo),
+        box-shadow 300ms var(--ease-soft);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn--ritual {
+      min-height: 48px;
+      padding: 0 28px;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--rule-color);
+    }
+
+    .btn--ritual:hover {
+      background: var(--surface-hover);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .btn--ritual svg {
+      color: var(--accent);
+    }
+
+    .btn--quiet {
+      min-height: 44px;
+      padding: 0 14px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .btn--quiet:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn--quiet[aria-pressed="true"] svg {
+      color: var(--accent);
+    }
+
+    .btn--accent {
+      min-height: 48px;
+      padding: 0 24px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 500;
+    }
+
+    .btn--accent:hover {
+      background: var(--accent);
+      filter: brightness(1.07);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* State B: Message */
+    .letter {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      opacity: 0;
+      transform: translateY(14px) scale(0.99);
+      clip-path: circle(8% at 50% 52%);
+      pointer-events: none;
+      visibility: hidden;
+      transition:
+        opacity 780ms var(--ease-out-expo),
+        transform 840ms var(--ease-out-expo),
+        clip-path 880ms var(--ease-out-expo),
+        visibility 880ms step-end;
+    }
+
+    .stage.is-open .letter {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      clip-path: circle(150% at 50% 52%);
+      pointer-events: auto;
+      visibility: visible;
+      transition:
+        opacity 780ms var(--ease-out-expo),
+        transform 840ms var(--ease-out-expo),
+        clip-path 880ms var(--ease-out-expo),
+        visibility 0ms step-start;
+    }
+
+    .letter-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+    }
+
+    .letter-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .letter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: background-color 600ms var(--ease-soft);
+      flex-shrink: 0;
+    }
+
+    .letter-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .letter-body-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      justify-content: safe center;
+      padding: clamp(20px, 5vh, 48px) 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule-color) transparent;
+    }
+
+    .letter-composition {
+      width: 100%;
+      max-width: 34ch;
+      margin-left: clamp(0px, 7vw, 68px);
+      margin-right: auto;
+    }
+
+    .letter-recipient {
+      margin: 0 0 14px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .letter-recipient[hidden] {
+      display: none;
+    }
+
+    .accent-rule {
+      width: 30px;
+      height: 1.5px;
+      background: var(--accent);
+      margin-bottom: clamp(22px, 4vh, 34px);
+      opacity: 0.85;
+      transition: background-color 600ms var(--ease-soft);
+    }
+
+    .letter-lines {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.4vh, 22px);
+    }
+
+    .letter-line {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-size: clamp(1.22rem, 3.6vw, 1.82rem);
+      line-height: 1.52;
+      letter-spacing: -0.008em;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .letter-line:first-child {
+      font-weight: 400;
+    }
+
+    .stage.is-open .letter-line.is-visible {
+      animation: lineReveal 680ms var(--ease-out-expo) forwards;
+      animation-delay: calc(var(--i, 0) * 180ms + 160ms);
+    }
+
+    @keyframes lineReveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .letter-foot {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 48px;
+      padding-top: 8px;
+    }
+
+    .letter-signature {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(0.98rem, 2.8vw, 1.12rem);
+      color: var(--accent);
+      overflow-wrap: anywhere;
+      transition: color 600ms var(--ease-soft);
+    }
+
+    .letter-signature:empty {
+      display: none;
+    }
+
+    .letter-foot-right {
+      margin-left: auto;
+    }
+
+    /* Hidden Builder Mode (?create=1) */
+    .builder {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+      padding:
+        max(32px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(44px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+    }
+
+    .builder[hidden],
+    .stage[hidden] {
+      display: none;
+    }
+
+    .builder-head {
+      margin-bottom: 32px;
+    }
+
+    .builder-kicker {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .builder-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.65rem, 5vw, 2.2rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .builder-form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .field-note {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 10px;
+      background-color: var(--surface);
+      box-shadow: inset 0 -1px 0 var(--rule-color);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      transition: background-color 200ms var(--ease-soft), box-shadow 200ms var(--ease-soft);
+    }
+
+    .input:hover,
+    .select:hover,
+    .textarea:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      background-color: var(--surface-hover);
+      box-shadow: inset 0 -1.5px 0 var(--accent);
+    }
+
+    .select {
+      cursor: pointer;
+    }
+
+    .select option {
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .textarea {
+      min-height: 132px;
+      resize: vertical;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .preset-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .preset-picker .select {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .preset-picker .btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+    }
+
+    .builder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .builder-actions .btn {
+      flex: 0 1 auto;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .builder-actions .btn {
+        flex: 1 1 100%;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
+    .builder-result {
+      margin-top: 4px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .builder-result[hidden] {
+      display: none;
+    }
+
+    .builder-result-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .builder-result-url {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .builder-warning {
+      margin: 12px 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-glow::before,
+      .seal-svg,
+      .light-wave.is-pulsing {
+        animation: none !important;
+      }
+
+      .cover,
+      .letter,
+      .stage.is-open .letter {
+        transform: none !important;
+        clip-path: none !important;
+        transition: opacity 280ms ease, visibility 280ms step-end !important;
+      }
+
+      .stage.is-open .letter {
+        transition: opacity 280ms ease, visibility 0ms step-start !important;
+      }
+
+      .letter-line {
+        transform: none !important;
+      }
+
+      .stage.is-open .letter-line.is-visible {
+        animation: lineFadeOnly 360ms ease forwards;
+        animation-delay: calc(var(--i, 0) * 90ms);
+      }
+
+      @keyframes lineFadeOnly {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    }
+
+    @media (max-width: 420px) {
+      .letter-composition {
+        margin-left: 0;
+      }
+
+      .letter-head {
+        gap: 6px;
+      }
+
+      .btn--quiet {
+        padding: 0 11px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body class="mode-card">
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div class="light-wave" id="light-wave" aria-hidden="true"></div>
+  <div class="sr-only" id="live-status" aria-live="polite"></div>
+
+  <!-- Standard & Personal Card Stage -->
+  <div class="stage" id="card-stage">
+    <!-- State A: Cover -->
+    <section class="view cover" id="cover-view" aria-label="Обложка открытки">
+      <div class="cover-spacer" aria-hidden="true"></div>
+
+      <div class="cover-center">
+        <div class="seal-wrap">
+          <svg class="seal-svg" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+            <circle cx="110" cy="110" r="102" stroke="currentColor" stroke-width="1.5" stroke-dasharray="560 44" stroke-linecap="round"/>
+            <circle cx="110" cy="110" r="92" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.32"/>
+            <line x1="110" y1="2" x2="110" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="110" y1="208" x2="110" y2="218" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="2" y1="110" x2="12" y2="110" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="208" y1="110" x2="218" y2="110" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <h1 class="cover-year">2027</h1>
+        </div>
+        <p class="cover-invite" id="cover-invite">Маленькое послание к новому году</p>
+      </div>
+
+      <div class="cover-actions">
+        <button type="button" class="btn btn--ritual" id="open-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+          </svg>
+          <span>Открыть со звуком</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- State B: Message -->
+    <section class="view letter" id="letter-view" aria-label="Послание" aria-hidden="true">
+      <header class="letter-head">
+        <div class="letter-meta" id="letter-meta">
+          <span class="letter-dot" aria-hidden="true"></span>
+          <span id="letter-index">№ 01 · 2027</span>
+        </div>
+
+        <div class="letter-controls">
+          <button type="button" class="btn btn--quiet" id="sound-btn" aria-pressed="true" aria-label="Переключить звук">
+            <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+            </svg>
+            <svg id="sound-icon-off" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+              <line x1="22" y1="9" x2="16" y2="15"/>
+              <line x1="16" y1="9" x2="22" y2="15"/>
+            </svg>
+            <span id="sound-label">Звук</span>
+          </button>
+
+          <button type="button" class="btn btn--quiet" id="next-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h5v5"/>
+              <path d="M4 20 21 3"/>
+              <path d="M21 16v5h-5"/>
+              <path d="M15 15 21 21"/>
+              <path d="M4 4l5 5"/>
+            </svg>
+            <span>Другое</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="letter-body-wrap" id="letter-scroll">
+        <article class="letter-composition">
+          <p class="letter-recipient" id="letter-recipient" hidden></p>
+          <div class="accent-rule" aria-hidden="true"></div>
+          <div class="letter-lines" id="letter-lines"></div>
+        </article>
+      </main>
+
+      <footer class="letter-foot">
+        <p class="letter-signature" id="letter-signature"></p>
+        <div class="letter-foot-right">
+          <button type="button" class="btn btn--quiet" id="reset-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Начать заново</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Hidden Creator Mode (?create=1 only) -->
+  <main class="builder" id="builder-view" hidden>
+    <header class="builder-head">
+      <p class="builder-kicker">2027 · КОНСТРУКТОР ССЫЛКИ</p>
+      <h1 class="builder-title">Персональная открытка</h1>
+    </header>
+
+    <form class="builder-form" id="builder-form" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-to">Кому</label>
+          <input class="input" id="f-to" name="to" type="text" maxlength="80" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="f-from">От кого</label>
+          <input class="input" id="f-from" name="from" type="text" maxlength="80" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-preset">Мотив и настроение</label>
+        <div class="preset-picker">
+          <select class="select" id="f-preset" name="preset"></select>
+          <button type="button" class="btn btn--ritual" id="preview-audio-btn" aria-pressed="false">
+            <svg id="preview-icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <svg id="preview-icon-stop" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1.5"/>
+            </svg>
+            <span id="preview-audio-label">Послушать мотив</span>
+          </button>
+        </div>
+        <p class="field-note" id="preset-summary"></p>
+      </div>
+
+      <div class="field">
+        <label for="f-text">Свой текст послания</label>
+        <textarea class="textarea" id="f-text" name="text" rows="5" maxlength="2000"></textarea>
+        <p class="field-note">Если оставить поле пустым, откроется текст выбранной заготовки. Переносы строк разделяют абзацы.</p>
+      </div>
+
+      <div class="builder-actions">
+        <button type="button" class="btn btn--accent" id="copy-link-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copy-link-label">Скопировать персональную ссылку</span>
+        </button>
+
+        <a class="btn btn--ritual" id="open-preview-link" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6"/>
+            <path d="M10 14 21 3"/>
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          </svg>
+          <span>Открыть предпросмотр</span>
+        </a>
+      </div>
+
+      <div class="builder-result" id="builder-result" hidden>
+        <span class="builder-result-label" id="builder-result-status">ГОТОВАЯ ССЫЛКА</span>
+        <p class="builder-result-url" id="builder-result-url"></p>
+      </div>
+
+      <p class="builder-warning">Текст передаётся внутри ссылки после #. Не указывай пароли и секреты — любой с этой ссылкой сможет его прочитать.</p>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+       * 10 genuinely distinct messages, WCAG AA accents & musical motifs
+       * --------------------------------------------------------------- */
+      const CARDS = [
+        {
+          num: '01',
+          title: 'Тихий вечер',
+          keyName: 'F lydian',
+          accentDark: '#E0A96D',
+          accentLight: '#8C4B1F',
+          bpm: 62,
+          filterHz: 1680,
+          attack: 0.052,
+          decay: 2.55,
+          chords: [
+            [53, 60, 64, 69, 71], // Fmaj7#11
+            [55, 62, 67, 71, 74], // G6/9
+            [57, 64, 67, 72, 76], // Am7
+            [53, 60, 64, 67, 71]  // Fmaj9#11
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0.75, note: 1, vel: 0.16 },
+            { beat: 1.5, note: 2, vel: 0.18 },
+            { beat: 2.25, note: 4, vel: 0.14 },
+            { beat: 3.0, note: 3, vel: 0.16 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Снег за окном не торопится, и тебе сегодня не нужно.',
+            'Пусть в 2027-м будет больше вечеров, когда в комнате тепло, телефон молчит, а мысли наконец ложатся ровно.',
+            'Не для отчётов и не напоказ — просто для себя.',
+            'С Новым годом.'
+          ]
+        },
+        {
+          num: '02',
+          title: 'Без лишних слов',
+          keyName: 'C maj7',
+          accentDark: '#92B9CC',
+          accentLight: '#2C5E78',
+          bpm: 70,
+          filterHz: 1850,
+          attack: 0.036,
+          decay: 1.95,
+          chords: [
+            [48, 55, 59, 64, 67], // Cmaj7
+            [57, 64, 67, 71, 76], // Am9
+            [53, 60, 64, 69, 72], // Fmaj7
+            [55, 62, 65, 69, 74]  // G9sus4
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 2, vel: 0.15 },
+            { beat: 1, note: 3, vel: 0.17 },
+            { beat: 2, note: 1, vel: 0.16 },
+            { beat: 3, note: 4, vel: 0.15 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Пусть 2027-й не треплет нервы и вовремя приносит хорошие новости.',
+            'Всё остальное ты и так сделаешь лучше всех.'
+          ]
+        },
+        {
+          num: '03',
+          title: 'Чуть проще',
+          keyName: 'D min9',
+          accentDark: '#D68E73',
+          accentLight: '#944329',
+          bpm: 74,
+          filterHz: 1920,
+          attack: 0.032,
+          decay: 1.75,
+          chords: [
+            [50, 57, 60, 64, 69], // Dm9
+            [55, 62, 65, 69, 72], // G11
+            [58, 65, 69, 72, 77], // Bbmaj9
+            [57, 64, 67, 72, 76]  // Am7
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.21 },
+            { beat: 0.5, note: 2, vel: 0.15 },
+            { beat: 1.5, note: 3, vel: 0.17 },
+            { beat: 2.5, note: 1, vel: 0.15 },
+            { beat: 3.25, note: 4, vel: 0.14 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Если в январе вдруг окажется, что ты не стал новым человеком к понедельнику — выдохни, это нормально.',
+            'Пусть в этом году реже ломаются планы, быстрее закрываются скучные задачи и чаще находится повод закрыть ноутбук в шесть.',
+            'А великие подвиги подождут до весны.',
+            'Ну или до следующей.'
+          ]
+        },
+        {
+          num: '04',
+          title: 'В своём темпе',
+          keyName: 'A min7',
+          accentDark: '#8BB89F',
+          accentLight: '#2D6348',
+          bpm: 60,
+          filterHz: 1640,
+          attack: 0.055,
+          decay: 2.65,
+          chords: [
+            [57, 64, 67, 72, 76], // Am7
+            [53, 60, 64, 69, 72], // Fmaj7
+            [50, 57, 60, 65, 69], // Dm7
+            [52, 59, 62, 67, 71]  // Em7
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.21 },
+            { beat: 1, note: 1, vel: 0.16 },
+            { beat: 2, note: 2, vel: 0.17 },
+            { beat: 2.75, note: 3, vel: 0.14 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Этот год не обязан начинаться с рывка.',
+            'Можно идти маленькими шагами, менять маршрут по дороге и останавливаться там, где хочется перевести дух.',
+            'Ты уже справился со многим, о чём раньше переживал.',
+            'В 2027-м пусть опоры под ногами будет ещё больше.'
+          ]
+        },
+        {
+          num: '05',
+          title: 'Вперёд, не оглядываясь',
+          keyName: 'G maj9',
+          accentDark: '#DF9B57',
+          accentLight: '#8A4915',
+          bpm: 78,
+          filterHz: 1980,
+          attack: 0.03,
+          decay: 1.7,
+          chords: [
+            [55, 62, 66, 69, 74], // Gmaj9
+            [59, 66, 69, 74, 78], // Bm7
+            [60, 67, 71, 74, 79], // Cmaj9
+            [57, 64, 69, 71, 76]  // Asus2/9
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0.5, note: 1, vel: 0.15 },
+            { beat: 1.0, note: 3, vel: 0.18 },
+            { beat: 2.0, note: 2, vel: 0.16 },
+            { beat: 2.5, note: 4, vel: 0.16 },
+            { beat: 3.5, note: 3, vel: 0.14 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Хватит откладывать то, от чего загораются глаза.',
+            'В 2027-м забирай своё — громко, упрямо и без извинений за масштаб.',
+            'Пусть те, кто сомневался, просто не успевают за твоим шагом.'
+          ]
+        },
+        {
+          num: '06',
+          title: 'Свет на кухне',
+          keyName: 'E min9',
+          accentDark: '#CDB48C',
+          accentLight: '#785826',
+          bpm: 64,
+          filterHz: 1700,
+          attack: 0.048,
+          decay: 2.45,
+          chords: [
+            [52, 59, 62, 66, 71], // Em9
+            [48, 55, 59, 64, 67], // Cmaj7
+            [55, 62, 66, 71, 74], // Gmaj7
+            [50, 57, 62, 66, 69]  // Dadd9
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0.75, note: 2, vel: 0.15 },
+            { beat: 1.5, note: 1, vel: 0.16 },
+            { beat: 2.25, note: 3, vel: 0.16 },
+            { beat: 3.0, note: 4, vel: 0.13 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'За окном мороз рисует узоры, а дома пахнет мандаринами и горячим чаем.',
+            'Пусть в новом году всегда будет место, куда хочется вернуться вечером.',
+            'Где на столе тёплая кружка, в окне горит знакомый свет, и не надо ничего доказывать.',
+            'Береги эти тихие минуты.',
+            'В них и живёт настоящий год.'
+          ]
+        },
+        {
+          num: '07',
+          title: 'Короткий тост',
+          keyName: 'Bb maj7',
+          accentDark: '#D78C8F',
+          accentLight: '#8E3B42',
+          bpm: 68,
+          filterHz: 1820,
+          attack: 0.038,
+          decay: 2.1,
+          chords: [
+            [46, 53, 57, 62, 65], // Bbmaj7
+            [55, 62, 65, 70, 74], // Gm9
+            [51, 58, 62, 67, 70], // Ebmaj7
+            [53, 60, 63, 69, 72]  // F9sus4
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 3, vel: 0.14 },
+            { beat: 1, note: 2, vel: 0.16 },
+            { beat: 2, note: 4, vel: 0.16 }
+          ],
+          beatsPerBar: 3,
+          lines: [
+            'За ясную голову, тёплые разговоры до полуночи и людей, рядом с которыми можно не притворяться.',
+            'За то, чтобы лишнее уходило легко, а важное оставалось надолго.',
+            'До дна — за 2027-й.'
+          ]
+        },
+        {
+          num: '08',
+          title: 'Право на паузу',
+          keyName: 'D maj7',
+          accentDark: '#A9B8C2',
+          accentLight: '#435561',
+          bpm: 58,
+          filterHz: 1600,
+          attack: 0.058,
+          decay: 2.75,
+          chords: [
+            [50, 57, 61, 66, 69], // Dmaj7
+            [55, 62, 66, 71, 74], // Gmaj7
+            [59, 66, 69, 73, 76], // Bm9
+            [57, 64, 69, 73, 76]  // Amaj7
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.2 },
+            { beat: 1.5, note: 2, vel: 0.15 },
+            { beat: 2.5, note: 3, vel: 0.14 },
+            { beat: 3.5, note: 1, vel: 0.13 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Разреши себе в новом году иногда ничего не успевать.',
+            'Не отвечать на сообщения за минуту, гулять без маршрута и высыпаться без чувства вины.',
+            'Самые точные решения приходят не в спешке, а в тишине.',
+            'Пусть 2027-й будет бережным к твоим силам.'
+          ]
+        },
+        {
+          num: '09',
+          title: 'Первый шаг',
+          keyName: 'A maj7',
+          accentDark: '#7EB8B5',
+          accentLight: '#21615F',
+          bpm: 76,
+          filterHz: 1940,
+          attack: 0.034,
+          decay: 1.85,
+          chords: [
+            [57, 64, 68, 73, 76], // Amaj7
+            [54, 61, 64, 68, 73], // F#m9
+            [50, 57, 61, 66, 69], // Dmaj7
+            [52, 59, 64, 68, 71]  // E6
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.21 },
+            { beat: 0.75, note: 2, vel: 0.16 },
+            { beat: 1.5, note: 4, vel: 0.17 },
+            { beat: 2.25, note: 3, vel: 0.15 },
+            { beat: 3.0, note: 1, vel: 0.16 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'Самое интересное почти всегда начинается с фразы: «Я пока не знаю как, но попробую».',
+            'Пусть в 2027-м у тебя хватит любопытства открыть ту самую дверь, на которую давно смотришь.',
+            'А ветер пусть будет в спину.'
+          ]
+        },
+        {
+          num: '10',
+          title: 'За то, что рядом',
+          keyName: 'F maj9',
+          accentDark: '#CFA096',
+          accentLight: '#87463B',
+          bpm: 63,
+          filterHz: 1740,
+          attack: 0.046,
+          decay: 2.5,
+          chords: [
+            [53, 60, 64, 67, 72], // Fmaj9
+            [50, 57, 60, 65, 69], // Dm7
+            [58, 65, 69, 72, 74], // Bbmaj9
+            [48, 55, 60, 64, 67]  // Csus/maj
+          ],
+          pattern: [
+            { beat: 0, note: 0, vel: 0.21 },
+            { beat: 0.5, note: 1, vel: 0.14 },
+            { beat: 1.5, note: 2, vel: 0.16 },
+            { beat: 2.5, note: 3, vel: 0.16 },
+            { beat: 3.25, note: 4, vel: 0.13 }
+          ],
+          beatsPerBar: 4,
+          lines: [
+            'В суете редко успеваешь сказать главное вовремя, поэтому скажу сейчас.',
+            'Спасибо за разговоры, поддержку и просто за то, что ты есть в моей жизни.',
+            'От одного этого год уже становится теплее.',
+            'С наступающим 2027-м.'
+          ]
+        }
+      ];
+
+      /* ---------------------------------------------------------------
+       * Safe UTF-8 -> Base64URL encoding & strict decoding for #c=
+       * --------------------------------------------------------------- */
+      function encodePayload(payload) {
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 1) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodePayload(code) {
+        try {
+          if (typeof code !== 'string' || code.length === 0 || code.length > 8192) return null;
+          if (!/^[A-Za-z0-9\-_]+$/.test(code)) return null;
+          const pad = (4 - (code.length % 4)) % 4;
+          const b64 = code.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(pad);
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const json = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          const data = JSON.parse(json);
+          if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+
+          const to = typeof data.to === 'string' ? data.to.trim().slice(0, 80) : '';
+          const from = typeof data.from === 'string' ? data.from.trim().slice(0, 80) : '';
+          const text = typeof data.text === 'string' ? data.text.trim().slice(0, 2000) : '';
+          let preset = Number.isInteger(data.preset) ? data.preset : 0;
+          if (preset < 0 || preset >= CARDS.length) preset = 0;
+
+          return { to, from, preset, text };
+        } catch {
+          return null;
+        }
+      }
+
+      function readPersonalFromHash() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/(?:^#|&)c=([^&]+)/);
+        if (!match) return null;
+        return decodePayload(match[1]);
+      }
+
+      /* ---------------------------------------------------------------
+       * Non-repeating shuffled deck persisted in localStorage
+       * --------------------------------------------------------------- */
+      const DECK_KEY = 'ny2027_deck_v1';
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function loadDeck() {
+        try {
+          const raw = window.localStorage.getItem(DECK_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter((n) => Number.isInteger(n) && n >= 0 && n < CARDS.length);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveDeck(deck) {
+        try {
+          window.localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+        } catch {
+          /* ignore storage restrictions */
+        }
+      }
+
+      function drawNextCardIndex(avoidIndex) {
+        let deck = loadDeck();
+        if (deck.length === 0) {
+          deck = shuffle(CARDS.map((_, idx) => idx));
+          if (avoidIndex !== null && avoidIndex !== undefined && deck[0] === avoidIndex && deck.length > 1) {
+            const swapIdx = 1 + Math.floor(Math.random() * (deck.length - 1));
+            const tmp = deck[0];
+            deck[0] = deck[swapIdx];
+            deck[swapIdx] = tmp;
+          }
+        } else if (avoidIndex !== null && avoidIndex !== undefined && deck[0] === avoidIndex) {
+          const altPos = deck.findIndex((idx) => idx !== avoidIndex);
+          if (altPos > 0) {
+            const tmp = deck[0];
+            deck[0] = deck[altPos];
+            deck[altPos] = tmp;
+          }
+        }
+        const next = deck.shift();
+        saveDeck(deck);
+        return next;
+      }
+
+      /* ---------------------------------------------------------------
+       * Polyphonic Web Audio API Synthesizer (Celesta / Muted Piano)
+       * --------------------------------------------------------------- */
+      class MotifSynth {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.filter = null;
+          this.dryGain = null;
+          this.wetGain = null;
+          this.convolver = null;
+          this.compressor = null;
+
+          this.activeBus = null;
+          this.timerId = null;
+          this.isPlaying = false;
+          this.userMuted = false;
+          this.pausedByVisibility = false;
+
+          this.currentCard = null;
+          this.chordIdx = 0;
+          this.stepIdx = 0;
+          this.barStartTime = 0;
+        }
+
+        ensureContext() {
+          if (this.ctx) return true;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+
+          this.ctx = new AudioCtx();
+          this.filter = this.ctx.createBiquadFilter();
+          this.filter.type = 'lowpass';
+          this.filter.frequency.value = 1750;
+          this.filter.Q.value = 0.7;
+
+          this.dryGain = this.ctx.createGain();
+          this.dryGain.gain.value = 0.72;
+
+          this.wetGain = this.ctx.createGain();
+          this.wetGain.gain.value = 0.42;
+
+          this.convolver = this.ctx.createConvolver();
+          this.convolver.buffer = this.createSoftReverbIR(this.ctx, 2.7, 2.9);
+
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -16;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 3.2;
+          this.compressor.attack.value = 0.01;
+          this.compressor.release.value = 0.25;
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.0001;
+
+          this.filter.connect(this.dryGain);
+          this.filter.connect(this.convolver);
+          this.convolver.connect(this.wetGain);
+          this.dryGain.connect(this.compressor);
+          this.wetGain.connect(this.compressor);
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+
+          return true;
+        }
+
+        createSoftReverbIR(ctx, durationSec, decayRate) {
+          const sampleRate = ctx.sampleRate;
+          const length = Math.floor(sampleRate * durationSec);
+          const buffer = ctx.createBuffer(2, length, sampleRate);
+
+          for (let ch = 0; ch < 2; ch += 1) {
+            const data = buffer.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < length; i += 1) {
+              const t = i / length;
+              const env = Math.pow(1 - t, decayRate);
+              const white = Math.random() * 2 - 1;
+              /* One-pole lowpass for warm velvety reverb tail */
+              lp = lp * 0.78 + white * 0.22;
+              data[i] = lp * env * 0.65;
+            }
+          }
+          return buffer;
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        scheduleVoice(bus, midi, when, card, velocity) {
+          const ctx = this.ctx;
+          if (!ctx || !bus) return;
+
+          const freq = this.midiToFreq(midi);
+          const attack = card.attack || 0.042;
+          const decay = card.decay || 2.2;
+
+          const noteGain = ctx.createGain();
+          noteGain.gain.setValueAtTime(0.0001, when);
+          noteGain.gain.linearRampToValueAtTime(velocity, when + attack);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, when + attack + decay);
+
+          const oscMain = ctx.createOscillator();
+          oscMain.type = 'triangle';
+          oscMain.frequency.setValueAtTime(freq, when);
+
+          const oscHarm = ctx.createOscillator();
+          oscHarm.type = 'sine';
+          oscHarm.frequency.setValueAtTime(freq * 2, when);
+
+          const harmGain = ctx.createGain();
+          harmGain.gain.setValueAtTime(0.18, when);
+
+          oscMain.connect(noteGain);
+          oscHarm.connect(harmGain);
+          harmGain.connect(noteGain);
+          noteGain.connect(bus);
+
+          const stopAt = when + attack + decay + 0.08;
+          oscMain.start(when);
+          oscHarm.start(when);
+          oscMain.stop(stopAt);
+          oscHarm.stop(stopAt);
+        }
+
+        fadeOutBus(bus) {
+          if (!bus || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          try {
+            bus.gain.cancelScheduledValues(now);
+            bus.gain.setTargetAtTime(0.0001, now, 0.16);
+          } catch {
+            /* ignore */
+          }
+          window.setTimeout(() => {
+            try { bus.disconnect(); } catch { /* ignore */ }
+          }, 1000);
+        }
+
+        start(card) {
+          if (!this.ensureContext()) return;
+          this.currentCard = card;
+          this.userMuted = false;
+          this.pausedByVisibility = false;
+
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+
+          if (this.timerId) {
+            window.clearInterval(this.timerId);
+            this.timerId = null;
+          }
+
+          if (this.activeBus) {
+            this.fadeOutBus(this.activeBus);
+          }
+
+          const now = this.ctx.currentTime;
+          this.filter.frequency.setTargetAtTime(card.filterHz || 1750, now, 0.2);
+
+          const bus = this.ctx.createGain();
+          bus.gain.setValueAtTime(0.0001, now);
+          bus.gain.setTargetAtTime(1.0, now, 0.12);
+          bus.connect(this.filter);
+          this.activeBus = bus;
+
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(0.75, now, 0.12);
+
+          this.isPlaying = true;
+          this.chordIdx = 0;
+          this.stepIdx = 0;
+          this.barStartTime = now + 0.08;
+
+          this.tick();
+          this.timerId = window.setInterval(() => this.tick(), 90);
+        }
+
+        tick() {
+          if (!this.isPlaying || !this.ctx || !this.currentCard || !this.activeBus) return;
+          if (this.ctx.state !== 'running') return;
+
+          const card = this.currentCard;
+          const secPerBeat = 60 / card.bpm;
+          const lookahead = 0.28;
+          const now = this.ctx.currentTime;
+
+          if (this.barStartTime < now - secPerBeat * card.beatsPerBar) {
+            this.barStartTime = now + 0.06;
+            this.stepIdx = 0;
+          }
+
+          while (true) {
+            const ev = card.pattern[this.stepIdx];
+            const evTime = this.barStartTime + ev.beat * secPerBeat;
+            if (evTime > now + lookahead) break;
+
+            const chord = card.chords[this.chordIdx % card.chords.length];
+            const midi = chord[ev.note % chord.length];
+            if (evTime >= now - 0.04) {
+              this.scheduleVoice(this.activeBus, midi, Math.max(evTime, now + 0.01), card, ev.vel);
+            }
+
+            this.stepIdx += 1;
+            if (this.stepIdx >= card.pattern.length) {
+              this.stepIdx = 0;
+              this.chordIdx = (this.chordIdx + 1) % card.chords.length;
+              this.barStartTime += card.beatsPerBar * secPerBeat;
+            }
+          }
+        }
+
+        setMuted(muted) {
+          this.userMuted = muted;
+          if (!this.ctx || !this.masterGain) return;
+          const now = this.ctx.currentTime;
+
+          if (muted) {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+          } else {
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(0.75, now, 0.1);
+            if (!this.isPlaying && this.currentCard) {
+              this.start(this.currentCard);
+            }
+          }
+        }
+
+        stop() {
+          if (this.timerId) {
+            window.clearInterval(this.timerId);
+            this.timerId = null;
+          }
+          this.isPlaying = false;
+          if (this.activeBus) {
+            this.fadeOutBus(this.activeBus);
+            this.activeBus = null;
+          }
+          if (this.ctx && this.masterGain) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(0.0001, now, 0.12);
+          }
+        }
+
+        handleVisibilityChange() {
+          if (!this.ctx || !this.masterGain) return;
+          const now = this.ctx.currentTime;
+
+          if (document.hidden) {
+            if (this.isPlaying && !this.userMuted) {
+              this.pausedByVisibility = true;
+              this.masterGain.gain.cancelScheduledValues(now);
+              this.masterGain.gain.setTargetAtTime(0.0001, now, 0.06);
+              window.setTimeout(() => {
+                if (document.hidden && this.ctx && this.ctx.state === 'running') {
+                  this.ctx.suspend().catch(() => {});
+                }
+              }, 240);
+            }
+          } else if (this.pausedByVisibility && !this.userMuted && this.isPlaying) {
+            this.pausedByVisibility = false;
+            this.ctx.resume().then(() => {
+              if (!this.ctx || !this.masterGain || this.userMuted) return;
+              const t = this.ctx.currentTime;
+              this.barStartTime = t + 0.1;
+              this.stepIdx = 0;
+              this.masterGain.gain.cancelScheduledValues(t);
+              this.masterGain.gain.setTargetAtTime(0.75, t, 0.12);
+            }).catch(() => {});
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------------
+       * Subtle Canvas Light Dust (16 slow motes, respects reduced motion)
+       * --------------------------------------------------------------- */
+      class DustField {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.motes = [];
+          this.rafId = null;
+          this.accentRgb = '224, 169, 109';
+          this.inkRgb = '237, 235, 230';
+          this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          this.resize();
+          this.seed();
+          this.syncColors();
+
+          window.addEventListener('resize', () => this.resize());
+          const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+          const csQuery = window.matchMedia('(prefers-color-scheme: light)');
+          const onPrefChange = () => {
+            this.reducedMotion = rmQuery.matches;
+            this.syncColors();
+            this.restart();
+          };
+          if (rmQuery.addEventListener) {
+            rmQuery.addEventListener('change', onPrefChange);
+            csQuery.addEventListener('change', () => {
+              this.syncColors();
+              if (this.reducedMotion) this.drawFrame(0);
+            });
+          }
+
+          this.restart();
+        }
+
+        hexToRgb(hex) {
+          const clean = (hex || '').trim().replace('#', '');
+          if (clean.length !== 6) return '224, 169, 109';
+          const r = parseInt(clean.slice(0, 2), 16);
+          const g = parseInt(clean.slice(2, 4), 16);
+          const b = parseInt(clean.slice(4, 6), 16);
+          if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '224, 169, 109';
+          return r + ', ' + g + ', ' + b;
+        }
+
+        syncColors() {
+          const styles = window.getComputedStyle(document.documentElement);
+          const accent = styles.getPropertyValue('--accent').trim();
+          const ink = styles.getPropertyValue('--ink').trim();
+          this.accentRgb = this.hexToRgb(accent);
+          this.inkRgb = this.hexToRgb(ink);
+        }
+
+        resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.w = window.innerWidth;
+          this.h = window.innerHeight;
+          this.canvas.width = Math.floor(this.w * dpr);
+          this.canvas.height = Math.floor(this.h * dpr);
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (this.reducedMotion && this.motes.length) {
+            this.drawFrame(0);
+          }
+        }
+
+        seed() {
+          const count = 16;
+          this.motes = [];
+          for (let i = 0; i < count; i += 1) {
+            this.motes.push({
+              x: Math.random() * this.w,
+              y: Math.random() * this.h,
+              r: 1.1 + Math.random() * 1.9,
+              vx: (Math.random() - 0.5) * 0.14,
+              vy: -0.04 - Math.random() * 0.11,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.00055 + Math.random() * 0.00055,
+              useAccent: i % 3 !== 0,
+              baseAlpha: 0.14 + Math.random() * 0.22
+            });
+          }
+        }
+
+        drawFrame(now) {
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.w, this.h);
+
+          for (let i = 0; i < this.motes.length; i += 1) {
+            const m = this.motes[i];
+            if (!this.reducedMotion) {
+              m.x += m.vx;
+              m.y += m.vy;
+              if (m.y < -12) {
+                m.y = this.h + 12;
+                m.x = Math.random() * this.w;
+              }
+              if (m.x < -12) m.x = this.w + 12;
+              if (m.x > this.w + 12) m.x = -12;
+            }
+
+            const pulse = this.reducedMotion ? 0.75 : (0.55 + 0.45 * Math.sin(now * m.speed + m.phase));
+            const alpha = m.baseAlpha * pulse;
+            const rgb = m.useAccent ? this.accentRgb : this.inkRgb;
+
+            const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.4);
+            grad.addColorStop(0, 'rgba(' + rgb + ', ' + alpha.toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r * 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        restart() {
+          if (this.rafId) {
+            window.cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+          if (this.reducedMotion) {
+            this.drawFrame(0);
+            return;
+          }
+          const loop = (t) => {
+            if (!document.hidden) {
+              this.drawFrame(t);
+            }
+            this.rafId = window.requestAnimationFrame(loop);
+          };
+          this.rafId = window.requestAnimationFrame(loop);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+       * Application Controller
+       * --------------------------------------------------------------- */
+      const synth = new MotifSynth();
+      const dust = new DustField(document.getElementById('dust-canvas'));
+
+      document.addEventListener('visibilitychange', () => synth.handleVisibilityChange());
+
+      const root = document.documentElement;
+      const body = document.body;
+      const liveStatus = document.getElementById('live-status');
+      const lightWave = document.getElementById('light-wave');
+
+      const cardStage = document.getElementById('card-stage');
+      const coverView = document.getElementById('cover-view');
+      const letterView = document.getElementById('letter-view');
+      const coverInvite = document.getElementById('cover-invite');
+      const openBtn = document.getElementById('open-btn');
+      const letterIndex = document.getElementById('letter-index');
+      const letterRecipient = document.getElementById('letter-recipient');
+      const letterLines = document.getElementById('letter-lines');
+      const letterSignature = document.getElementById('letter-signature');
+      const letterScroll = document.getElementById('letter-scroll');
+      const soundBtn = document.getElementById('sound-btn');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      const soundLabel = document.getElementById('sound-label');
+      const nextBtn = document.getElementById('next-btn');
+      const resetBtn = document.getElementById('reset-btn');
+
+      const builderView = document.getElementById('builder-view');
+
+      let state = {
+        mode: 'card',
+        isPersonal: false,
+        isOpen: false,
+        cardIndex: 0,
+        to: '',
+        from: '',
+        customText: ''
+      };
+
+      function applyCardTheme(card) {
+        root.style.setProperty('--accent-dark', card.accentDark);
+        root.style.setProperty('--accent-light', card.accentLight);
+        root.dataset.preset = card.num;
+        root.dataset.key = card.keyName;
+        dust.syncColors();
+      }
+
+      function updateSoundUI(isOn) {
+        soundBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        soundIconOn.toggleAttribute('hidden', !isOn);
+        soundIconOff.toggleAttribute('hidden', isOn);
+        soundLabel.textContent = isOn ? 'Звук' : 'Без звука';
+      }
+
+      function renderCoverInvite() {
+        coverInvite.textContent = '';
+        if (state.to) {
+          const prefix = document.createTextNode('Для: ');
+          const nameEl = document.createElement('strong');
+          nameEl.textContent = state.to;
+          coverInvite.appendChild(prefix);
+          coverInvite.appendChild(nameEl);
+        } else {
+          coverInvite.textContent = 'Маленькое послание к новому году';
+        }
+      }
+
+      function getLinesForCurrentState() {
+        if (state.customText) {
+          return state.customText
+            .split(/\r?\n+/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+        }
+        return CARDS[state.cardIndex].lines;
+      }
+
+      function renderMessageContent() {
+        const card = CARDS[state.cardIndex];
+        applyCardTheme(card);
+
+        letterIndex.textContent = '№ ' + card.num + ' · 2027';
+        nextBtn.hidden = state.isPersonal;
+
+        if (state.to) {
+          letterRecipient.hidden = false;
+          letterRecipient.textContent = 'Для: ' + state.to;
+        } else {
+          letterRecipient.hidden = true;
+          letterRecipient.textContent = '';
+        }
+
+        /* Strictly create text nodes via textContent (XSS-safe) */
+        letterLines.textContent = '';
+        const lines = getLinesForCurrentState();
+        lines.forEach((lineText, idx) => {
+          const p = document.createElement('p');
+          p.className = 'letter-line';
+          p.style.setProperty('--i', String(idx));
+          p.textContent = lineText;
+          letterLines.appendChild(p);
+        });
+
+        if (state.from) {
+          letterSignature.textContent = '— ' + state.from;
+        } else {
+          letterSignature.textContent = '';
+        }
+
+        letterScroll.scrollTop = 0;
+
+        if (state.isOpen) {
+          window.requestAnimationFrame(() => {
+            const nodes = letterLines.querySelectorAll('.letter-line');
+            nodes.forEach((el) => el.classList.add('is-visible'));
+          });
+        }
+      }
+
+      function pulseLightWave() {
+        lightWave.classList.remove('is-pulsing');
+        void lightWave.offsetWidth;
+        lightWave.classList.add('is-pulsing');
+      }
+
+      function openCard() {
+        if (state.isOpen) return;
+        state.isOpen = true;
+        pulseLightWave();
+
+        cardStage.classList.add('is-open');
+        coverView.setAttribute('aria-hidden', 'true');
+        letterView.setAttribute('aria-hidden', 'false');
+
+        const nodes = letterLines.querySelectorAll('.letter-line');
+        nodes.forEach((el) => {
+          el.classList.remove('is-visible');
+          void el.offsetWidth;
+          el.classList.add('is-visible');
+        });
+
+        const card = CARDS[state.cardIndex];
+        synth.start(card);
+        updateSoundUI(true);
+        liveStatus.textContent = 'Открыто послание ' + card.num + ', мотив ' + card.title;
+      }
+
+      function closeCard() {
+        if (!state.isOpen) return;
+        state.isOpen = false;
+        cardStage.classList.remove('is-open');
+        coverView.setAttribute('aria-hidden', 'false');
+        letterView.setAttribute('aria-hidden', 'true');
+        synth.stop();
+        updateSoundUI(false);
+        openBtn.focus({ preventScroll: true });
+      }
+
+      function switchToAnotherCard() {
+        if (state.isPersonal) return;
+        state.cardIndex = drawNextCardIndex(state.cardIndex);
+        const card = CARDS[state.cardIndex];
+        renderMessageContent();
+        if (!synth.userMuted) {
+          synth.start(card);
+          updateSoundUI(true);
+        } else {
+          synth.currentCard = card;
+        }
+        liveStatus.textContent = 'Послание ' + card.num + ': ' + card.title + ' (' + card.keyName + ')';
+      }
+
+      function initCardMode() {
+        state.mode = 'card';
+        body.classList.remove('mode-builder');
+        body.classList.add('mode-card');
+        builderView.hidden = true;
+        cardStage.hidden = false;
+
+        const personal = readPersonalFromHash();
+        if (personal) {
+          state.isPersonal = true;
+          state.cardIndex = personal.preset;
+          state.to = personal.to;
+          state.from = personal.from;
+          state.customText = personal.text;
+        } else {
+          state.isPersonal = false;
+          state.cardIndex = drawNextCardIndex(null);
+          state.to = '';
+          state.from = '';
+          state.customText = '';
+        }
+
+        state.isOpen = false;
+        cardStage.classList.remove('is-open');
+        coverView.setAttribute('aria-hidden', 'false');
+        letterView.setAttribute('aria-hidden', 'true');
+
+        renderCoverInvite();
+        renderMessageContent();
+      }
+
+      /* Card mode events */
+      openBtn.addEventListener('click', openCard);
+
+      document.addEventListener('keydown', (e) => {
+        if (state.mode !== 'card' || state.isOpen) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (document.activeElement && document.activeElement !== document.body && document.activeElement !== openBtn) {
+            return;
+          }
+          e.preventDefault();
+          openCard();
+        }
+      });
+
+      soundBtn.addEventListener('click', () => {
+        const nextMuted = !synth.userMuted;
+        synth.setMuted(nextMuted);
+        updateSoundUI(!nextMuted);
+      });
+
+      nextBtn.addEventListener('click', switchToAnotherCard);
+      resetBtn.addEventListener('click', closeCard);
+
+      window.addEventListener('hashchange', () => {
+        if (state.mode !== 'card') return;
+        synth.stop();
+        initCardMode();
+      });
+
+      /* ---------------------------------------------------------------
+       * Hidden Builder Mode (?create=1)
+       * --------------------------------------------------------------- */
+      function initBuilderMode() {
+        state.mode = 'builder';
+        body.classList.remove('mode-card');
+        body.classList.add('mode-builder');
+        cardStage.hidden = true;
+        builderView.hidden = false;
+
+        const inputTo = document.getElementById('f-to');
+        const inputFrom = document.getElementById('f-from');
+        const selectPreset = document.getElementById('f-preset');
+        const inputText = document.getElementById('f-text');
+        const presetSummary = document.getElementById('preset-summary');
+        const previewAudioBtn = document.getElementById('preview-audio-btn');
+        const previewIconPlay = document.getElementById('preview-icon-play');
+        const previewIconStop = document.getElementById('preview-icon-stop');
+        const previewAudioLabel = document.getElementById('preview-audio-label');
+        const copyBtn = document.getElementById('copy-link-btn');
+        const copyLabel = document.getElementById('copy-link-label');
+        const openPreviewLink = document.getElementById('open-preview-link');
+        const resultBox = document.getElementById('builder-result');
+        const resultStatus = document.getElementById('builder-result-status');
+        const resultUrl = document.getElementById('builder-result-url');
+
+        selectPreset.textContent = '';
+        CARDS.forEach((card, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = card.num + ' · ' + card.title + ' · ' + card.keyName;
+          selectPreset.appendChild(opt);
+        });
+
+        let previewPlaying = false;
+        let copyResetTimer = null;
+
+        function setPreviewAudioUI(playing) {
+          previewPlaying = playing;
+          previewAudioBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+          previewIconPlay.toggleAttribute('hidden', playing);
+          previewIconStop.toggleAttribute('hidden', !playing);
+          previewAudioLabel.textContent = playing ? 'Остановить' : 'Послушать мотив';
+        }
+
+        function buildPersonalUrl() {
+          const presetIdx = Math.max(0, Math.min(CARDS.length - 1, parseInt(selectPreset.value, 10) || 0));
+          const payload = {
+            to: inputTo.value.trim().slice(0, 80),
+            from: inputFrom.value.trim().slice(0, 80),
+            preset: presetIdx,
+            text: inputText.value.trim().slice(0, 2000)
+          };
+          const code = encodePayload(payload);
+          const base = window.location.origin === 'null'
+            ? window.location.href.split('?')[0].split('#')[0]
+            : window.location.origin + window.location.pathname;
+          return base + '#c=' + code;
+        }
+
+        function syncBuilderState() {
+          const idx = Math.max(0, Math.min(CARDS.length - 1, parseInt(selectPreset.value, 10) || 0));
+          const card = CARDS[idx];
+          applyCardTheme(card);
+          presetSummary.textContent = 'Темп ' + card.bpm + ' BPM · Заготовка: «' + card.lines[0] + '»';
+
+          const url = buildPersonalUrl();
+          openPreviewLink.href = url;
+          if (!resultBox.hidden) {
+            resultUrl.textContent = url;
+          }
+        }
+
+        selectPreset.addEventListener('change', () => {
+          syncBuilderState();
+          if (previewPlaying) {
+            const idx = parseInt(selectPreset.value, 10) || 0;
+            synth.start(CARDS[idx]);
+          }
+        });
+
+        inputTo.addEventListener('input', syncBuilderState);
+        inputFrom.addEventListener('input', syncBuilderState);
+        inputText.addEventListener('input', syncBuilderState);
+
+        previewAudioBtn.addEventListener('click', () => {
+          if (previewPlaying) {
+            synth.stop();
+            setPreviewAudioUI(false);
+          } else {
+            const idx = parseInt(selectPreset.value, 10) || 0;
+            synth.start(CARDS[idx]);
+            setPreviewAudioUI(true);
+          }
+        });
+
+        async function copyToClipboard(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              /* fallback below */
+            }
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        copyBtn.addEventListener('click', async () => {
+          const url = buildPersonalUrl();
+          openPreviewLink.href = url;
+          resultUrl.textContent = url;
+          resultBox.hidden = false;
+
+          const copied = await copyToClipboard(url);
+          resultStatus.textContent = copied ? 'ССЫЛКА СКОПИРОВАНА' : 'ГОТОВАЯ ССЫЛКА (СКОПИРУЙ ВРУЧНУЮ)';
+          copyLabel.textContent = copied ? 'Ссылка скопирована' : 'Ссылка сформирована';
+
+          if (copyResetTimer) window.clearTimeout(copyResetTimer);
+          copyResetTimer = window.setTimeout(() => {
+            copyLabel.textContent = 'Скопировать персональную ссылку';
+          }, 2600);
+        });
+
+        syncBuilderState();
+      }
+
+      /* Bootstrap */
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('create') === '1') {
+        initBuilderMode();
+      } else {
+        initCardMode();
+      }
+    })();
+  </script>
+</body>
+</html>
