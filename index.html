@@ -5,30 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="dark">
-  <meta property="og:title" content="2027">
-  <meta property="og:description" content="Небольшая открытка и мысль к новому году — открой со звуком">
+  <meta property="og:title" content="С Новым 2027 годом">
+  <meta property="og:description" content="Небольшая открытка — открой со звуком">
   <meta property="og:type" content="website">
-  <title>2027</title>
+  <title>С Новым 2027 годом</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Onest:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0F1312;
-      --surface: #171D1B;
-      --rule: rgba(229, 226, 219, 0.14);
-      --ink: #EAE7E0;
-      --muted: #9AA39F;
-      --pine: #3C9A67;
-      --pine-dim: #193A28;
-      --star: #E8C56E;
-      --accent: #E8C56E;
+      --bg: #0D1514;
+      --bg-center: #14231F;
+      --surface: #16221F;
+      --rule: rgba(239, 235, 226, 0.14);
+      --ink: #EFEBE2;
+      --muted: #A7A8A0;
+      --accent: #E8C97A;
+      --brass: #F3D282;
 
       --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
       --font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+      --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-      --tree-dock-h: 210px;
+      --tree-dock-h: 220px;
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -55,6 +54,7 @@
       min-height: 100dvh;
       overflow-x: hidden;
       background-color: var(--bg);
+      background-image: radial-gradient(ellipse 68% 58% at 50% 42%, var(--bg-center) 0%, var(--bg) 78%);
       color: var(--ink);
       font-family: var(--font-sans);
     }
@@ -86,18 +86,18 @@
       border: 0;
     }
 
-    /* Subtle static paper grain (opacity: 0.025) */
+    /* Subtle paper grain overlay */
     .paper-grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.025;
+      opacity: 0.022;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
       background-repeat: repeat;
     }
 
-    /* Single high-DPI Canvas (snow + sculptural pine tree + lights + sparks + firework + wish) */
+    /* High-DPI Canvas (soft snow + organic spruce illustration + catenary garland + sparks + wish) */
     #stage-canvas {
       position: fixed;
       inset: 0;
@@ -116,13 +116,13 @@
       cursor: pointer;
     }
 
-    /* Main 100dvh Quiet Night Imprint shell */
-    .imprint {
+    /* Main 100dvh Card Shell */
+    .card-shell {
       position: relative;
       z-index: 4;
       width: 100%;
       height: 100dvh;
-      max-width: 960px;
+      max-width: 780px;
       margin: 0 auto;
       padding:
         max(14px, env(safe-area-inset-top))
@@ -134,53 +134,56 @@
       pointer-events: none;
     }
 
-    .imprint header,
-    .imprint button,
-    .imprint a,
-    .imprint input,
-    .imprint form,
-    .imprint main,
-    .imprint footer {
+    .card-shell header,
+    .card-shell main,
+    .card-shell footer,
+    .card-shell form,
+    .card-shell button,
+    .card-shell a,
+    .card-shell input {
       pointer-events: auto;
     }
 
-    /* Calm top edge row (1 line, no background) */
-    .edge-bar {
+    /* Quiet top year mark (zero technical clutter; clicking 2027 plays 2026 -> 2027) */
+    .top-mark {
       flex-shrink: 0;
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--rule);
-      font-family: var(--font-mono);
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .year-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 64px;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      transition: color 220ms ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .edge-year {
+    .year-btn:hover,
+    .year-btn:focus-visible {
       color: var(--ink);
-      font-weight: 500;
-      white-space: nowrap;
     }
 
-    .edge-status {
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 68%;
-      text-align: right;
-    }
-
-    /* Phase 0 overlay beneath faint tree silhouette */
+    /* Phase 0: Waiting prompt beneath calm spruce silhouette */
     .ignite-prompt {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: max(36px, env(safe-area-inset-bottom) + 20px);
+      bottom: max(38px, env(safe-area-inset-bottom) + 22px);
       z-index: 6;
       display: flex;
       flex-direction: column;
@@ -199,38 +202,39 @@
       pointer-events: none;
     }
 
-    .ignite-target {
+    .ignite-for {
       margin: 0;
       font-family: var(--font-sans);
-      font-size: 13px;
-      letter-spacing: 0.01em;
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
       color: var(--muted);
       max-width: 36ch;
       overflow-wrap: anywhere;
     }
 
-    .ignite-target strong {
-      color: var(--ink);
+    .ignite-for strong {
       font-weight: 500;
+      color: var(--ink);
     }
 
-    /* Pure text command buttons (NO pills, NO bordered boxes, >=44x44px tap area) */
-    .cmd {
+    /* Clean pure text controls (NO pills, NO bordered boxes, >=44px touch targets) */
+    .action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       min-height: 44px;
       min-width: 44px;
-      padding: 0 8px;
+      padding: 0 6px;
       border: 0;
       border-radius: 0;
       background: transparent;
       color: var(--muted);
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 400;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
       text-decoration: none;
       cursor: pointer;
       user-select: none;
@@ -239,144 +243,133 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .cmd:hover,
-    .cmd:focus-visible {
+    .action-btn:hover,
+    .action-btn:focus-visible {
+      color: var(--ink);
+    }
+
+    .action-btn--ignite {
+      min-height: 48px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       color: var(--ink);
       text-decoration: underline;
-      text-underline-offset: 5px;
+      text-underline-offset: 7px;
       text-decoration-thickness: 1px;
       text-decoration-color: var(--accent);
     }
 
-    .cmd--ignite {
-      min-height: 48px;
-      padding: 0 14px;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
+    .action-btn--ignite:hover {
+      color: var(--brass);
+    }
+
+    .action-btn--primary {
       color: var(--ink);
+      font-weight: 500;
       text-decoration: underline;
       text-underline-offset: 6px;
       text-decoration-thickness: 1px;
       text-decoration-color: var(--accent);
     }
 
-    .cmd--ignite:hover {
-      color: var(--accent);
-    }
-
-    .cmd--mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .cmd[aria-pressed="true"] {
+    .action-btn[aria-pressed="true"] {
       color: var(--ink);
     }
 
-    .cmd:disabled {
+    .action-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
-      text-decoration: none;
     }
 
-    .cmd svg {
+    .action-btn svg {
       width: 15px;
       height: 15px;
       flex-shrink: 0;
     }
 
-    .eq-bars {
-      font-family: var(--font-mono);
-      letter-spacing: 0.04em;
-      color: var(--accent);
+    /* 3 thin CSS sound equalizer bars (2px wide, smooth height synced to music; 3px flat when muted) */
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      margin-left: 2px;
+      padding-bottom: 1px;
     }
 
-    .cmd[aria-pressed="false"] .eq-bars {
-      color: var(--muted);
+    .sound-bar {
+      display: block;
+      width: 2px;
+      height: 3px;
+      border-radius: 1px;
+      background-color: var(--accent);
+      transition: height 110ms ease-out, opacity 200ms ease;
     }
 
-    /* Spacer reserving docked tree area so editorial text sits cleanly underneath */
-    .tree-dock-spacer {
+    .action-btn[aria-pressed="false"] .sound-bar {
+      height: 3px !important;
+      opacity: 0.42;
+    }
+
+    /* Spacer matching docked spruce height */
+    .tree-spacer {
       flex: 0 0 var(--tree-dock-h);
       pointer-events: none;
     }
 
-    /* Phase 3: Asymmetric editorial left-aligned reading pane */
-    .reading-pane {
+    /* Phase 3: Centered warm message directly below spruce */
+    .message-stage {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      padding: 6px 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0 12px;
       scrollbar-width: thin;
       scrollbar-color: var(--rule) transparent;
       opacity: 0;
-      transition: opacity 420ms ease;
+      transition: opacity 480ms ease;
     }
 
-    .reading-pane.is-active {
+    .message-stage.is-active {
       opacity: 1;
     }
 
-    .editorial-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      text-align: left;
+    .message-column {
       width: 100%;
-      max-width: 50ch;
-      margin: 0;
-    }
-
-    @media (min-width: 768px) {
-      .editorial-grid {
-        grid-template-columns: 152px minmax(0, 50ch);
-        gap: 12px 36px;
-        max-width: 740px;
-        margin: 0 auto;
-        align-items: start;
-      }
-    }
-
-    .editorial-aside {
+      max-width: 520px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px 12px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
-      letter-spacing: 0.03em;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .brass-rule {
+      width: 36px;
+      height: 1px;
+      background-color: var(--accent);
+      opacity: 0.65;
+      margin: 0 0 clamp(14px, 2.4dvh, 22px);
+      flex-shrink: 0;
+    }
+
+    .message-for {
+      margin: 0 0 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
       color: var(--muted);
-    }
-
-    @media (min-width: 768px) {
-      .editorial-aside {
-        flex-direction: column;
-        gap: 6px;
-        padding-top: 6px;
-      }
-    }
-
-    .aside-index {
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .aside-meta {
-      color: var(--muted);
-    }
-
-    .editorial-body {
-      min-width: 0;
-      text-align: left;
+      overflow-wrap: anywhere;
     }
 
     .msg-paragraphs {
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: clamp(10px, 1.8dvh, 16px);
@@ -386,21 +379,21 @@
       margin: 0;
       font-family: var(--font-serif);
       font-weight: 400;
-      font-size: clamp(1.06rem, 2.3vw, 1.38rem);
-      line-height: 1.62;
-      letter-spacing: -0.01em;
+      font-size: clamp(1.04rem, 1.5vw, 1.24rem);
+      line-height: 1.72;
       color: var(--ink);
+      text-wrap: pretty;
       overflow-wrap: anywhere;
       opacity: 0;
       transform: translateY(10px);
     }
 
     .msg-p.is-shown {
-      animation: paragraphIn 560ms var(--ease-out-expo) forwards;
+      animation: softRise 620ms var(--ease-out-expo) forwards;
       animation-delay: calc(var(--i, 0) * 160ms);
     }
 
-    @keyframes paragraphIn {
+    @keyframes softRise {
       from {
         opacity: 0;
         transform: translateY(10px);
@@ -416,24 +409,26 @@
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(0.95rem, 2vw, 1.06rem);
+      font-size: clamp(0.95rem, 1.4vw, 1.06rem);
       color: var(--muted);
       overflow-wrap: anywhere;
     }
 
     .msg-ps {
-      margin: 14px 0 0;
+      margin: 16px 0 0;
       padding-top: 12px;
       border-top: 1px solid var(--rule);
+      max-width: 44ch;
       font-family: var(--font-serif);
       font-weight: 400;
-      font-size: clamp(0.94rem, 1.9vw, 1.05rem);
-      line-height: 1.56;
+      font-size: clamp(0.92rem, 1.3vw, 1.02rem);
+      line-height: 1.62;
       color: var(--muted);
+      text-wrap: pretty;
       overflow-wrap: anywhere;
       opacity: 0;
       transform: translateY(6px);
-      transition: opacity 400ms var(--ease-out-expo), transform 400ms var(--ease-out-expo);
+      transition: opacity 420ms var(--ease-out-expo), transform 420ms var(--ease-out-expo);
     }
 
     .msg-ps.is-open {
@@ -441,35 +436,35 @@
       transform: translateY(0);
     }
 
-    .msg-ps-label {
-      font-family: var(--font-mono);
+    .msg-ps-tag {
+      font-family: var(--font-sans);
       font-size: 11px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       color: var(--accent);
-      margin-right: 8px;
+      margin-right: 4px;
     }
 
     .msg-wish {
       margin: 12px 0 0;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
+      font-family: var(--font-sans);
       font-size: 11.5px;
       letter-spacing: 0.03em;
       color: var(--muted);
       overflow-wrap: anywhere;
     }
 
-    /* Compact inline Wish Ritual above bottom rows (NO modal covering tree) */
+    /* Inline Wish Input above footer (label ABOVE empty input maxlength="24", NO placeholder) */
     .wish-bar {
       flex-shrink: 0;
       width: 100%;
-      max-width: 740px;
-      margin: 0 auto;
+      max-width: 420px;
+      margin: 0 auto 4px;
       padding: 8px 0 4px;
       border-top: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
       gap: 6px;
+      text-align: left;
     }
 
     .wish-bar label {
@@ -504,67 +499,60 @@
       border-bottom-color: var(--accent);
     }
 
-    /* Two quiet bottom rows of pure text commands */
-    .deck-footer {
+    /* Single calm centered bottom command row */
+    .card-footer {
       flex-shrink: 0;
       width: 100%;
-      max-width: 740px;
-      margin: 0 auto;
-      padding-top: 4px;
-      border-top: 1px solid var(--rule);
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      opacity: 0;
-      transition: opacity 480ms ease;
-    }
-
-    .deck-footer.is-active {
-      opacity: 1;
-    }
-
-    .cmd-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-start;
-      gap: 0 4px;
+      justify-content: center;
+      gap: 0 20px;
+      padding-top: 4px;
+      opacity: 0;
+      transition: opacity 520ms ease;
     }
 
-    .cmd-sep {
-      color: var(--rule);
-      font-size: 11px;
-      user-select: none;
-      padding: 0 2px;
+    .card-footer.is-active {
+      opacity: 1;
     }
 
-    @media (min-width: 768px) {
-      .deck-footer {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-    }
-
-    /* Compact height adjustments (360x667) */
+    /* Compact smartphone height adjustments (360x667) */
     @media (max-height: 700px) {
-      .imprint {
-        padding-top: max(10px, env(safe-area-inset-top));
+      .card-shell {
+        padding-top: max(8px, env(safe-area-inset-top));
         padding-bottom: max(6px, env(safe-area-inset-bottom));
       }
 
-      .edge-bar {
-        padding-bottom: 6px;
+      .top-mark {
+        min-height: 36px;
+      }
+
+      .year-btn {
+        min-height: 36px;
+      }
+
+      .brass-rule {
+        margin-bottom: 10px;
       }
 
       .msg-p {
-        font-size: 1.02rem;
-        line-height: 1.54;
+        font-size: 0.99rem;
+        line-height: 1.62;
       }
 
       .msg-paragraphs {
         gap: 9px;
+      }
+
+      .card-footer {
+        gap: 0 14px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .card-footer {
+        gap: 0 12px;
       }
     }
 
@@ -573,7 +561,7 @@
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 720px;
+      max-width: 680px;
       margin: 0 auto;
       padding:
         max(20px, env(safe-area-inset-top))
@@ -582,18 +570,30 @@
         max(24px, env(safe-area-inset-left));
     }
 
+    .creator-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
     .creator-head {
-      margin: 22px 0 26px;
+      margin: 22px 0 24px;
       text-align: left;
     }
 
     .creator-title {
       margin: 0 0 8px;
       font-family: var(--font-serif);
-      font-weight: 500;
-      font-size: clamp(1.55rem, 4.2vw, 2.05rem);
-      line-height: 1.22;
-      letter-spacing: -0.025em;
+      font-weight: 400;
+      font-size: clamp(1.5rem, 4vw, 1.95rem);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
 
@@ -630,7 +630,6 @@
     }
 
     .field label {
-      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
       color: var(--ink);
@@ -661,8 +660,6 @@
 
     .field-select {
       cursor: pointer;
-      font-family: var(--font-mono);
-      font-size: 13px;
     }
 
     .field-select option {
@@ -675,7 +672,7 @@
       resize: vertical;
       font-family: var(--font-serif);
       font-size: 15px;
-      line-height: 1.58;
+      line-height: 1.6;
     }
 
     .preset-row {
@@ -701,18 +698,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 18px;
-      padding-top: 6px;
+      gap: 6px 20px;
+      padding-top: 8px;
       border-top: 1px solid var(--rule);
-    }
-
-    .cmd--primary {
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 5px;
-      text-decoration-color: var(--accent);
     }
 
     .creator-result {
@@ -724,8 +712,7 @@
     }
 
     .creator-result-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       letter-spacing: 0.04em;
       color: var(--accent);
     }
@@ -798,8 +785,9 @@
 
       .ignite-prompt,
       .msg-ps,
-      .reading-pane,
-      .deck-footer {
+      .message-stage,
+      .card-footer,
+      .sound-bar {
         transition: opacity 200ms ease !important;
         transform: none !important;
       }
@@ -811,39 +799,33 @@
   <canvas id="stage-canvas" aria-hidden="true"></canvas>
   <div class="sr-only" id="live-status" aria-live="polite"></div>
 
-  <!-- Card View (100dvh, Quiet Night Imprint) -->
-  <div class="imprint" id="card-view">
-    <h1 class="sr-only" id="card-h1">Новогодняя открытка 2027</h1>
+  <!-- Recipient Card View (100dvh, zero technical clutter) -->
+  <div class="card-shell" id="card-view">
+    <h1 class="sr-only">С Новым 2027 годом</h1>
 
-    <header class="edge-bar">
-      <span class="edge-year" id="edge-year">2027</span>
-      <span class="edge-status" id="edge-status">№ 01 / 10</span>
+    <header class="top-mark">
+      <button type="button" class="year-btn" id="year-btn" aria-label="2027 — запустить смену года">2027</button>
     </header>
 
-    <!-- Phase 0 prompt -->
+    <!-- Phase 0: Waiting prompt -->
     <div class="ignite-prompt" id="ignite-prompt">
-      <p class="ignite-target" id="ignite-target" hidden></p>
-      <button type="button" class="cmd cmd--ignite" id="ignite-btn">Нажмите, чтобы зажечь</button>
+      <p class="ignite-for" id="ignite-for" hidden></p>
+      <button type="button" class="action-btn action-btn--ignite" id="ignite-btn">Зажечь открытку</button>
     </div>
 
-    <!-- Reserved height for docked sculptural pine tree -->
-    <div class="tree-dock-spacer" id="tree-dock-spacer" aria-hidden="true"></div>
+    <!-- Reserved vertical space for docked organic spruce -->
+    <div class="tree-spacer" aria-hidden="true"></div>
 
-    <!-- Phase 3: Left-aligned editorial message -->
-    <main class="reading-pane" id="reading-pane" hidden>
-      <div class="editorial-grid">
-        <aside class="editorial-aside">
-          <span class="aside-index" id="aside-index">2027 · № 01</span>
-          <span class="aside-meta" id="aside-meta">Внимание · F lydian</span>
-        </aside>
-
-        <article class="editorial-body">
-          <div class="msg-paragraphs" id="msg-paragraphs"></div>
-          <p class="msg-sign" id="msg-sign" hidden></p>
-          <div class="msg-ps" id="msg-ps" hidden></div>
-          <p class="msg-wish" id="msg-wish" hidden></p>
-        </article>
-      </div>
+    <!-- Phase 3: Warm centered message directly below spruce -->
+    <main class="message-stage" id="message-stage" hidden>
+      <article class="message-column">
+        <div class="brass-rule" aria-hidden="true"></div>
+        <p class="message-for" id="message-for" hidden></p>
+        <div class="msg-paragraphs" id="msg-paragraphs"></div>
+        <p class="msg-sign" id="msg-sign" hidden></p>
+        <div class="msg-ps" id="msg-ps" hidden></div>
+        <p class="msg-wish" id="msg-wish" hidden></p>
+      </article>
     </main>
 
     <!-- Inline Wish Ritual (label strictly ABOVE empty input maxlength="24", NO placeholder) -->
@@ -851,41 +833,42 @@
       <label for="wish-input">Одно слово на 2027</label>
       <div class="wish-controls">
         <input class="wish-input" id="wish-input" type="text" maxlength="24" autocomplete="off">
-        <button type="submit" class="cmd cmd--primary" id="wish-submit">отправить</button>
-        <button type="button" class="cmd" id="wish-cancel">отмена</button>
+        <button type="submit" class="action-btn action-btn--primary" id="wish-submit">Отправить</button>
+        <button type="button" class="action-btn" id="wish-cancel">Отмена</button>
       </div>
     </form>
 
-    <!-- Two quiet bottom rows of pure text commands -->
-    <footer class="deck-footer" id="deck-footer" hidden>
-      <div class="cmd-row" id="row-meaning">
-        <button type="button" class="cmd" id="ps-btn" aria-expanded="false">P.S.</button>
-        <span class="cmd-sep" id="ps-sep" aria-hidden="true">·</span>
-        <button type="button" class="cmd cmd--mono" id="year-ritual-btn">2026 → 2027</button>
-        <span class="cmd-sep" aria-hidden="true">·</span>
-        <button type="button" class="cmd" id="wish-open-btn" aria-expanded="false" aria-controls="wish-bar">загадать</button>
-      </div>
-
-      <div class="cmd-row" id="row-controls">
-        <button type="button" class="cmd cmd--mono" id="sound-btn" aria-pressed="true">звук <span class="eq-bars" id="sound-eq">▁▃▅▂▄</span></button>
-        <span class="cmd-sep" aria-hidden="true">·</span>
-        <button type="button" class="cmd" id="replay-btn">повтор</button>
-        <span class="cmd-sep" id="next-sep" aria-hidden="true">·</span>
-        <button type="button" class="cmd" id="next-btn">ещё</button>
-      </div>
+    <!-- Single calm centered bottom command row -->
+    <footer class="card-footer" id="card-footer" hidden>
+      <button type="button" class="action-btn" id="ps-btn" aria-expanded="false">P.S.</button>
+      <button type="button" class="action-btn" id="wish-open-btn" aria-expanded="false" aria-controls="wish-bar">Загадать слово</button>
+      <button type="button" class="action-btn" id="next-btn">Ещё</button>
+      <button type="button" class="action-btn" id="replay-btn">Повтор</button>
+      <button type="button" class="action-btn" id="sound-btn" aria-pressed="true" aria-label="Переключить звук">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        </svg>
+        <span>Звук</span>
+        <span class="sound-bars" aria-hidden="true">
+          <span class="sound-bar" id="eq-bar-0"></span>
+          <span class="sound-bar" id="eq-bar-1"></span>
+          <span class="sound-bar" id="eq-bar-2"></span>
+        </span>
+      </button>
     </footer>
   </div>
 
   <!-- Hidden Creator Mode (?create=1 or Shift+C) -->
   <main class="creator" id="creator-view" hidden>
-    <header class="edge-bar">
-      <span class="edge-year">2027</span>
-      <span class="edge-status">создание ссылки</span>
+    <header class="creator-bar">
+      <span>2027</span>
+      <span>создание персональной ссылки</span>
     </header>
 
     <div class="creator-head">
       <h1 class="creator-title">Персональная открытка</h1>
-      <p class="creator-sub">Выберите мотив и режим света или впишите своё послание — ссылка соберётся локально.</p>
+      <p class="creator-sub">Выберите настроение и музыку или впишите свой текст — ссылка и QR соберутся локально.</p>
     </div>
 
     <form class="creator-form" id="creator-form" novalidate>
@@ -905,7 +888,7 @@
         <label for="f-preset">Набор: послание, свет и музыка</label>
         <div class="preset-row">
           <select class="field-select" id="f-preset" name="preset"></select>
-          <button type="button" class="cmd cmd--primary" id="preview-sound-btn" aria-pressed="false">послушать</button>
+          <button type="button" class="action-btn action-btn--primary" id="preview-sound-btn" aria-pressed="false">Послушать</button>
         </div>
         <p class="field-hint" id="preset-hint"></p>
       </div>
@@ -918,28 +901,28 @@
       <div class="field">
         <label for="f-ps">Свой скрытый P.S. (необязательно)</label>
         <input class="field-input" id="f-ps" name="ps" type="text" maxlength="160" autocomplete="off">
-        <p class="field-hint">Если задан свой текст без своего P.S., команда «P.S.» у получателя не показывается.</p>
+        <p class="field-hint">Если задан свой текст без своего P.S., кнопка «P.S.» у получателя не показывается.</p>
       </div>
 
       <div class="creator-actions">
-        <button type="button" class="cmd cmd--primary" id="copy-link-btn">
+        <button type="button" class="action-btn action-btn--primary" id="copy-link-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="1"/>
             <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
           </svg>
-          <span id="copy-link-label">скопировать ссылку</span>
+          <span id="copy-link-label">Скопировать ссылку</span>
         </button>
 
-        <a class="cmd" id="preview-link" href="#" target="_blank" rel="noopener">
+        <a class="action-btn" id="preview-link" href="#" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6"/>
             <path d="M10 14 21 3"/>
             <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>
           </svg>
-          <span>предпросмотр</span>
+          <span>Предпросмотр</span>
         </a>
 
-        <button type="button" class="cmd" id="toggle-qr-btn" aria-expanded="false" aria-controls="creator-qr">
+        <button type="button" class="action-btn" id="toggle-qr-btn" aria-expanded="false" aria-controls="creator-qr">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7"/>
             <rect x="14" y="3" width="7" height="7"/>
@@ -948,12 +931,12 @@
             <path d="M20 14v3"/>
             <path d="M14 20h7"/>
           </svg>
-          <span id="toggle-qr-label">показать QR</span>
+          <span id="toggle-qr-label">Показать QR</span>
         </button>
       </div>
 
       <div class="creator-result" id="creator-result" hidden>
-        <span class="creator-result-label" id="creator-result-status">готовая ссылка</span>
+        <span class="creator-result-label" id="creator-result-status">Готовая ссылка</span>
         <p class="creator-result-url" id="creator-result-url"></p>
       </div>
 
@@ -961,13 +944,13 @@
         <canvas class="qr-canvas" id="qr-canvas" width="1024" height="1024" aria-label="QR-код персональной ссылки"></canvas>
         <p class="qr-meta" id="qr-meta"></p>
         <p class="qr-warning" id="qr-warning" hidden>Ссылка длинная — QR получился плотным. Для печати лучше сократить текст или оставить встроенную заготовку.</p>
-        <button type="button" class="cmd cmd--primary" id="download-qr-btn">
+        <button type="button" class="action-btn action-btn--primary" id="download-qr-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>скачать QR (PNG)</span>
+          <span>Скачать QR (PNG)</span>
         </button>
       </div>
 
@@ -3279,16 +3262,16 @@ var qrcode = function() {
       'use strict';
 
       /* ---------------------------------------------------------------
-       * 10 Verbatim Authorial Messages, P.S., Palettes, Light Modes & Musical Motifs
+       * 10 Warm, Human Verbatim Messages, P.S., Palettes, Light Modes & Musical Motifs
+       * (Preset titles/keys are shown ONLY inside hidden ?create=1)
        * --------------------------------------------------------------- */
       const CARDS = [
         {
           num: '01',
-          title: 'Внимание',
+          title: 'Тихий вечер',
           keyName: 'F lydian',
-          modeLabel: 'плавное дыхание',
           lightPattern: 'breathe',
-          colors: ['#E8B86D', '#98C1A8', '#B7D3DC'],
+          colors: ['#F2C97D', '#F6EAD0', '#9EC6D1'],
           bpm: 60,
           filterHz: 1560,
           attack: 0.05,
@@ -3309,19 +3292,18 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Год складывается не из крупных решений, а из того, чему ты отдаёшь фокус в обычный вторник.',
-            'Желаю в 2027-м реже путать срочное с важным — и не отдавать лучшее время чужой повестке.',
-            'Там, где спокойно держишь внимание, рано или поздно появляется результат.'
+            'Хочется, чтобы в 2027-м было больше вечеров, когда никуда не надо торопиться.',
+            'Когда за окном тихо идёт снег, телефон лежит экраном вниз, а дома тепло и светло.',
+            'Всё остальное успеется.'
           ],
-          ps: 'Половина тревоги за будущее исчезает в тот момент, когда закрываешь лишние вкладки — и в браузере, и в голове.'
+          ps: 'Правда, самые хорошие дни почти всегда выглядят именно так — без большого шума.'
         },
         {
           num: '02',
-          title: 'Вычитание',
+          title: 'Свои люди',
           keyName: 'C maj7',
-          modeLabel: 'волна снизу вверх',
           lightPattern: 'wave-up',
-          colors: ['#E5C178', '#8FB3C9', '#D17E64'],
+          colors: ['#EAC978', '#DE8773', '#8FB4C7'],
           bpm: 66,
           filterHz: 1620,
           attack: 0.038,
@@ -3342,18 +3324,18 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Взрослый рост почти всегда идёт не через добавление нового, а через отказ от лишнего.',
-            'Пусть в 2027-м у тебя хватит ясности вовремя выходить из разговоров, задач и обязательств, которые уже не работают — даже если на них жаль потраченных лет.'
+            'Пусть рядом весь год будут те, с кем не надо подбирать слова и делать вид, что всё идеально.',
+            'Зайти без звонка, помолчать на кухне, посмеяться над ерундой — вот ради этого всё и крутится.',
+            'С 2027-м.'
           ],
-          ps: 'То, что ты перестал тащить по инерции, освобождает место быстрее любых планов на январь.'
+          ps: 'Если вдруг станет тяжело — не тащи в одиночку, просто напиши.'
         },
         {
           num: '03',
-          title: 'Зазор',
+          title: 'Выдохнуть',
           keyName: 'D min9',
-          modeLabel: 'редкие спокойные вспышки',
           lightPattern: 'rare-sparks',
-          colors: ['#F0D594', '#89A8B8', '#A4B88A'],
+          colors: ['#F2D998', '#91B0BE', '#A9BC90'],
           bpm: 58,
           filterHz: 1520,
           attack: 0.056,
@@ -3373,20 +3355,19 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Удачный год — не тот, где всё шло по графику.',
-            'А тот, где между ударом новости и твоим ответом оставалось хотя бы пять секунд тишины.',
-            'В этом зазоре и держится вся взрослая устойчивость.'
+            'Если этот год выжал все соки — закрой его спокойно и без разборов.',
+            'Не обязательно входить в январь с планом на жизнь и списком побед.',
+            'Иногда достаточно просто выспаться, выдохнуть и снова почувствовать вкус обычного утра.'
           ],
-          ps: 'Погода не спрашивает разрешения — на неё не злятся, под неё меняют маршрут.'
+          ps: 'Тебе не нужно быть сильным каждый день. Серьёзно.'
         },
         {
           num: '04',
-          title: 'Реальная версия',
+          title: 'Мелочи',
           keyName: 'G maj9',
-          modeLabel: 'шахматное чередование',
           lightPattern: 'checker',
-          colors: ['#E3945E', '#EDE4CF', '#7DAFC2'],
-          bpm: 74,
+          colors: ['#E89B65', '#F2E7CF', '#89B8CA'],
+          bpm: 72,
           filterHz: 1680,
           attack: 0.032,
           decay: 1.8,
@@ -3407,22 +3388,21 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'В декабре все строят графики идеальной версии себя, а в феврале выясняют, что жить приходится с настоящей.',
-            'Пусть в 2027-м тебе везёт на трезвый взгляд: меньше героических рывков с понедельника — и больше маленьких шагов, которые не требуют силы воли.'
+            'Желаю в новом году замечать хорошее, пока оно ещё происходит: горячий чай после мороза, точную песню в наушниках, запах мандаринов и чью-то живую улыбку в дверях.',
+            'Из таких мелочей и складывается нормальная жизнь — намного чаще, чем из громких дат.'
           ],
-          ps: 'Если план разваливается от первого недосыпа, проблема не в тебе, а в плане.'
+          ps: 'Обычно мы понимаем, что было здорово, только через год. Пусть в этот раз выйдет сразу.'
         },
         {
           num: '05',
-          title: 'Честные вопросы',
+          title: 'С улыбкой',
           keyName: 'E min9',
-          modeLabel: 'спираль вверх',
           lightPattern: 'spiral-up',
-          colors: ['#E7CF8E', '#C98C88', '#7FBFA3'],
-          bpm: 62,
+          colors: ['#ECD291', '#D49591', '#86C4A8'],
+          bpm: 64,
           filterHz: 1580,
           attack: 0.048,
-          decay: 2.4,
+          decay: 2.35,
           scale: [64, 66, 67, 71, 74, 76, 78, 79],
           chords: [
             [52, 59, 62, 66, 71],
@@ -3439,19 +3419,17 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Иногда правильный вопрос стоит дороже десяти готовых ответов.',
-            'Пусть новый год принесёт тебе людей, рядом с которыми не приходится казаться умнее, проще или удобнее, чем ты есть.',
-            'С ними и молчать легко, и думать вслух безопасно.'
+            'Желаю в 2027-м меньше пустых обещаний с понедельника, меньше душных переписок и меньше людей, которые звонят вместо того, чтобы написать.',
+            'А вот поводов искренне улыбнуться, поесть вкусного и выключить будильник пораньше — побольше.'
           ],
-          ps: 'С таким кругом даже тяжёлые месяцы проходят вдвое тише.'
+          ps: 'И да, пусть носки больше не теряются в стирке. Начнём с реальных чудес.'
         },
         {
           num: '06',
-          title: 'Длинная линия',
+          title: 'Не бояться',
           keyName: 'Bb maj7',
-          modeLabel: 'волна сверху вниз',
           lightPattern: 'wave-down',
-          colors: ['#DFAC62', '#B9C5C9', '#6AA889'],
+          colors: ['#E4B269', '#C2CCD0', '#74B091'],
           bpm: 68,
           filterHz: 1620,
           attack: 0.038,
@@ -3471,18 +3449,18 @@ var qrcode = function() {
           ],
           beatsPerBar: 3,
           paragraphs: [
-            'Люди часто ждут перелома, как щелчка выключателя, а настоящие сдвиги собираются из скучных повторений.',
-            'Пусть в 2027-м у тебя будет пара простых привычек, которые тихо работают на тебя, пока остальные гоняются за вдохновением.'
+            'Пусть в этом году не будет страшно попробовать то, о чём ты давно думаешь.',
+            'Даже если выйдет криво с первого раза — всё равно лучше, чем ещё один декабрь жалеть, что так и не начал.',
+            'Я верю, что у тебя получится.'
           ],
-          ps: 'Самые заметные перемены обычно выглядят скучно ровно до того дня, пока кто-то не спросит, как у тебя так получилось.'
+          ps: 'А если вдруг не зайдёт — будет просто хорошая история за столом.'
         },
         {
           num: '07',
-          title: 'Без отчётов',
+          title: 'Понемногу',
           keyName: 'A min7',
-          modeLabel: 'мягкий пульс от центра',
           lightPattern: 'center-pulse',
-          colors: ['#EFE5C8', '#CD7D6F', '#94AAB3'],
+          colors: ['#F2E8CC', '#D48678', '#9CB2BA'],
           bpm: 60,
           filterHz: 1540,
           attack: 0.054,
@@ -3502,23 +3480,22 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Если этот год вымотал — не обязательно превращать декабрь в отчёт с выводами.',
-            'Иногда главная победа сезона — просто доехать до финиша, сохранить свой тон и не очерстветь.',
-            'Успеешь ещё разогнаться.'
+            'Не обязательно всё менять резко с первого января.',
+            'Достаточно понемногу отпускать то, что давно не радует, и держаться за то, от чего на душе становится чуть легче.',
+            'К следующему декабрю ты сам удивишься, как далеко ушёл.'
           ],
-          ps: 'Отдых — не награда за выгорание, а условие, чтобы голова вообще продолжала соображать.'
+          ps: 'Тихие перемены почти всегда самые честные.'
         },
         {
           num: '08',
-          title: 'Второй шаг',
+          title: 'Как тост',
           keyName: 'D maj7',
-          modeLabel: 'диагональная волна',
           lightPattern: 'diagonal-wave',
-          colors: ['#D98D5A', '#E9C86E', '#77B5B8'],
-          bpm: 72,
-          filterHz: 1660,
-          attack: 0.035,
-          decay: 1.9,
+          colors: ['#DF9460', '#ECD07A', '#84BCC0'],
+          bpm: 70,
+          filterHz: 1650,
+          attack: 0.036,
+          decay: 1.95,
           scale: [62, 64, 66, 69, 71, 73, 74, 78],
           chords: [
             [50, 57, 61, 66, 69],
@@ -3535,19 +3512,18 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Ясность редко приходит до первого шага — чаще она появляется на втором.',
-            'Пусть в 2027-м ты не ждёшь идеальных вводных и разрешения со стороны там, где уже давно знаешь, что стоит попробовать.',
-            'Ошибиться и поправить курс дешевле, чем год объяснять себе, почему рано.'
+            'Пусть 2027-й будет чуть добрее прошлого.',
+            'Чтобы двери открывались вовремя, нужные люди находились случайно, дороги были чистыми, а голова — ясной.',
+            'За год, после которого захочется сказать: было хорошо.'
           ],
-          ps: 'Цена пробы почти всегда ниже цены вечного черновика.'
+          ps: 'И пусть самые важные новости в этом году будут только хорошими.'
         },
         {
           num: '09',
-          title: 'Детали',
+          title: 'Дом и тепло',
           keyName: 'F maj9',
-          modeLabel: 'перелив по ярусам',
           lightPattern: 'tier-shimmer',
-          colors: ['#EBD8A8', '#9FC4CF', '#C76F73'],
+          colors: ['#F0DDAC', '#A6C8D3', '#CC767B'],
           bpm: 64,
           filterHz: 1600,
           attack: 0.046,
@@ -3568,18 +3544,17 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Шумные события проходят быстро и стираются. В памяти остаются детали: точная фраза за поздним чаем, чистый воздух после снегопада, вечер без уведомлений.',
-            'Пусть в 2027-м тебе хватает неспешности, чтобы замечать эти вещи в моменте, а не спустя год.'
+            'Где бы ты ни встретил этот год — пусть там пахнет домом, горит тёплый свет и не хочется смотреть на часы.',
+            'Береги тех, кто ждёт тебя вечером, и обязательно береги себя.'
           ],
-          ps: 'Иначе можно отлично прожить календарь и почти не запомнить собственную жизнь.'
+          ps: 'Свет в окне, когда возвращаешься домой по холоду — лучше любых салютов.'
         },
         {
           num: '10',
-          title: 'Без повода',
+          title: 'На связи',
           keyName: 'A maj7',
-          modeLabel: 'спокойное мерцание',
           lightPattern: 'calm-twinkle',
-          colors: ['#E5C375', '#96B1C4', '#78BA90'],
+          colors: ['#EBC97C', '#9FB8CA', '#80BF97'],
           bpm: 62,
           filterHz: 1590,
           attack: 0.048,
@@ -3600,11 +3575,11 @@ var qrcode = function() {
           ],
           beatsPerBar: 4,
           paragraphs: [
-            'Хорошо, когда рядом есть кто-то, кому не надо долго объяснять контекст.',
-            'За этот год было много разного — но сам факт, что мы дошли до конца декабря и всё ещё на связи, уже стоит больше половины громких итогов.',
-            'С 2027-м.'
+            'Этот год был разным — местами шумным, местами непростым.',
+            'Но очень хорошо, что мы дошли до его конца и всё ещё на связи.',
+            'Спасибо за разговоры, за поддержку и за то, что можно быть собой. С Новым 2027 годом.'
           ],
-          ps: 'Если в январе снова затянет рутина — просто напиши без повода. Повод переоценён.'
+          ps: 'Напиши в январе просто так — нам для этого повод не нужен.'
         }
       ];
 
@@ -3659,7 +3634,7 @@ var qrcode = function() {
       /* ---------------------------------------------------------------
        * localStorage helpers (shuffled deck + ny2027_wish)
        * --------------------------------------------------------------- */
-      const DECK_KEY = 'ny2027_imprint_deck_v1';
+      const DECK_KEY = 'ny2027_spruce_deck_v1';
       const WISH_KEY = 'ny2027_wish';
 
       function readSavedWish() {
@@ -3735,9 +3710,9 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Web Audio API Synth: Warm Celesta (~1600 Hz LP + Convolver) + Winter Air + SFX + EQ
+       * Web Audio API: Warm Celesta (~1600 Hz LP + Convolver) + Quiet Winter Air + 3-Bar Levels
        * --------------------------------------------------------------- */
-      class ImprintAudio {
+      class SpruceAudio {
         constructor(onNotePulse) {
           this.onNotePulse = onNotePulse;
           this.ctx = null;
@@ -3800,7 +3775,7 @@ var qrcode = function() {
 
           this.analyser = this.ctx.createAnalyser();
           this.analyser.fftSize = 64;
-          this.analyser.smoothingTimeConstant = 0.74;
+          this.analyser.smoothingTimeConstant = 0.76;
           this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
 
           this.filter.connect(this.dryGain);
@@ -3833,7 +3808,6 @@ var qrcode = function() {
           return buf;
         }
 
-        /* Quiet winter air layer (gain ~0.025) */
         setupWinterAir() {
           const ctx = this.ctx;
           const len = ctx.sampleRate * 4;
@@ -3847,7 +3821,7 @@ var qrcode = function() {
             b0 = 0.997 * b0 + white * 0.029;
             b1 = 0.985 * b1 + white * 0.032;
             b2 = 0.95 * b2 + white * 0.048;
-            data[i] = (b0 + b1 + b2) * 0.52;
+            data[i] = (b0 + b1 + b2) * 0.5;
           }
 
           const src = ctx.createBufferSource();
@@ -3856,14 +3830,14 @@ var qrcode = function() {
 
           const bp = ctx.createBiquadFilter();
           bp.type = 'bandpass';
-          bp.frequency.value = 410;
+          bp.frequency.value = 400;
           bp.Q.value = 1.5;
 
           const lfo = ctx.createOscillator();
           lfo.type = 'sine';
-          lfo.frequency.value = 0.11;
+          lfo.frequency.value = 0.1;
           const lfoGain = ctx.createGain();
-          lfoGain.gain.value = 130;
+          lfoGain.gain.value = 120;
           lfo.connect(lfoGain);
           lfoGain.connect(bp.frequency);
 
@@ -3883,24 +3857,24 @@ var qrcode = function() {
           if (!this.ctx || !this.airGain) return;
           const now = this.ctx.currentTime;
           this.airGain.gain.cancelScheduledValues(now);
-          this.airGain.gain.setTargetAtTime(on ? 0.026 : 0.0001, now, 0.35);
+          this.airGain.gain.setTargetAtTime(on ? 0.025 : 0.0001, now, 0.35);
         }
 
         midiToFreq(midi) {
           return 440 * Math.pow(2, (midi - 69) / 12);
         }
 
-        playWarmSwitchClick() {
+        playWarmSwitch() {
           if (!this.ensureContext() || this.userMuted) return;
           const ctx = this.ctx;
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(210, now);
-          osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + 0.055);
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.05, now + 0.006);
+          g.gain.linearRampToValueAtTime(0.045, now + 0.006);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
           osc.connect(g);
           g.connect(this.filter);
@@ -3981,8 +3955,7 @@ var qrcode = function() {
           const chord = (card.chords && card.chords[0]) || [60, 64, 67, 71];
           const now = this.ctx.currentTime;
           chord.slice(0, 4).forEach((midi, i) => {
-            const when = now + i * 0.045;
-            this.scheduleVoice(this.filter, midi + 12, when, card, 0.11);
+            this.scheduleVoice(this.filter, midi + 12, now + i * 0.045, card, 0.11);
           });
         }
 
@@ -4151,24 +4124,20 @@ var qrcode = function() {
           }
         }
 
-        getEqualizer5(nowMs) {
-          const glyphs = ['▁', '▂', '▃', '▄', '▅', '▆', '▇'];
+        /* Returns 3 smooth heights (4..12 px) for the 3 thin CSS bars */
+        getBarHeights(nowMs) {
           if (!this.isPlaying || this.userMuted || !this.analyser || !this.freqData) {
-            return '▁▁▁▁▁';
+            return [3, 3, 3];
           }
           this.analyser.getByteFrequencyData(this.freqData);
-          const bins = [1, 4, 7, 11, 16];
-          let out = '';
-          for (let i = 0; i < bins.length; i += 1) {
-            const v = this.freqData[bins[i]] || 0;
-            const boosted = Math.min(255, v * 1.45 + (v > 2 ? 18 : 0));
-            let level = Math.floor((boosted / 256) * glyphs.length);
-            if (level === 0 && this.ctx && this.ctx.state === 'running') {
-              level = Math.round(0.6 + 0.55 * Math.sin(nowMs * 0.005 + i * 1.25));
-            }
-            out += glyphs[Math.max(0, Math.min(glyphs.length - 1, level))];
-          }
-          return out;
+          const bins = [2, 6, 12];
+          return bins.map((b, i) => {
+            const v = this.freqData[b] || 0;
+            const norm = Math.min(1, (v * 1.4) / 255);
+            const gentleWave = 0.25 + 0.22 * Math.sin(nowMs * 0.0052 + i * 1.7);
+            const level = Math.max(norm, this.ctx && this.ctx.state === 'running' ? gentleWave : 0);
+            return Math.round(4 + level * 8);
+          });
         }
 
         handleVisibilityChange() {
@@ -4201,56 +4170,49 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * High-DPI Architectural Horizontal-Bar Pine Tree + 5s Choreography Canvas
+       * Organic Botanical Spruce Illustration (High-DPI Canvas)
+       * 7 asymmetric Bezier bough tiers, 3 pine depth tones, fine needles,
+       * tapered trunk + soft ground shadow, catenary garlands, 22 bulbs,
+       * 8-point elongated brass diamond star, soft wind-drifted snow.
        * --------------------------------------------------------------- */
-      function cubicBezierEaseOutExpo(t) {
-        /* Smooth weighty approximation of cubic-bezier(0.16, 1, 0.3, 1) */
+      function easeOutExpo(t) {
         if (t <= 0) return 0;
         if (t >= 1) return 1;
         return 1 - Math.pow(2, -10 * t);
       }
 
       function hexToRgb(hex) {
-        const clean = (hex || '#E8C56E').replace('#', '');
+        const clean = (hex || '#F2C97D').replace('#', '');
         const r = parseInt(clean.slice(0, 2), 16);
         const g = parseInt(clean.slice(2, 4), 16);
         const b = parseInt(clean.slice(4, 6), 16);
-        return { r: Number.isNaN(r) ? 232 : r, g: Number.isNaN(g) ? 197 : g, b: Number.isNaN(b) ? 110 : b };
+        return { r: Number.isNaN(r) ? 242 : r, g: Number.isNaN(g) ? 201 : g, b: Number.isNaN(b) ? 125 : b };
       }
 
-      function mixColor(a, b, t) {
-        const c = Math.max(0, Math.min(1, t));
-        return 'rgb(' +
-          Math.round(a.r + (b.r - a.r) * c) + ',' +
-          Math.round(a.g + (b.g - a.g) * c) + ',' +
-          Math.round(a.b + (b.b - a.b) * c) + ')';
-      }
+      const EXTRA_BULB_COLORS = ['#F2C97D', '#DE8773', '#9EC6D1', '#F6EAD0', '#E89B65', '#86C4A8'];
 
-      const PINE_BRIGHT = hexToRgb('#3C9A67');
-      const PINE_DIM = hexToRgb('#193A28');
-      const EXTRA_ORNS = ['#E8C56E', '#D17E64', '#9FC4CF', '#98C1A8', '#E3945E', '#C98C88'];
-
-      class SculpturalTreeCanvas {
-        constructor(canvas, eqEl, audioRef, onDockHeight) {
+      class OrganicSpruceCanvas {
+        constructor(canvas, eqBars, audioRef, onDockHeight) {
           this.canvas = canvas;
           this.ctx = canvas.getContext('2d');
-          this.eqEl = eqEl;
+          this.eqBars = eqBars;
           this.audio = audioRef;
           this.onDockHeight = onDockHeight;
 
           this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           this.enabled = true;
 
-          this.phase = 0; /* 0: wait, 1: 5s center, 2: glide up, 3: docked */
+          this.phase = 0; /* 0: silhouette wait, 1: 5s center, 2: glide up, 3: docked */
           this.phaseStart = performance.now();
           this.glideStart = 0;
-          this.glideDuration = 950;
+          this.glideDuration = 900;
           this.notePulse = 0;
           this.starFlash = 0;
 
           this.card = CARDS[0];
-          this.bars = [];
-          this.ornaments = [];
+          this.tiers = [];
+          this.garlands = [];
+          this.bulbs = [];
           this.snow = [];
           this.sparks = [];
           this.wishes = [];
@@ -4258,11 +4220,11 @@ var qrcode = function() {
           this.curX = 0;
           this.curY = 0;
           this.curScale = 1;
-          this.baseH = 300;
+          this.baseH = 320;
           this.lastEqAt = 0;
           this.rafId = null;
 
-          this.buildGeometry();
+          this.buildSpruceGeometry();
           this.resize();
           this.seedSnow();
 
@@ -4277,76 +4239,90 @@ var qrcode = function() {
           this.startLoop();
         }
 
-        /* 28 architectural horizontal pine bars across 4 tiers + 20 poised miniature ornaments */
-        buildGeometry() {
-          this.bars = [];
-          const tiers = [
-            { count: 6, y0: 0.06, y1: 0.25, w0: 0.04, w1: 0.24 },
-            { count: 7, y0: 0.26, y1: 0.49, w0: 0.13, w1: 0.36 },
-            { count: 7, y0: 0.50, y1: 0.72, w0: 0.22, w1: 0.48 },
-            { count: 8, y0: 0.73, y1: 0.91, w0: 0.30, w1: 0.58 }
+        /* Build 7 organic slightly asymmetric Bezier bough tiers + fine needle strokes + catenary garlands + 22 bulbs */
+        buildSpruceGeometry() {
+          const tierSpecs = [
+            { yTop: 0.03, yBase: 0.16, leftW: 0.088, rightW: 0.082, droop: 0.022, shift: -0.004 },
+            { yTop: 0.12, yBase: 0.27, leftW: 0.145, rightW: 0.155, droop: 0.032, shift: 0.006 },
+            { yTop: 0.22, yBase: 0.39, leftW: 0.210, rightW: 0.198, droop: 0.040, shift: -0.007 },
+            { yTop: 0.33, yBase: 0.51, leftW: 0.258, rightW: 0.272, droop: 0.048, shift: 0.008 },
+            { yTop: 0.44, yBase: 0.64, leftW: 0.320, rightW: 0.305, droop: 0.056, shift: -0.006 },
+            { yTop: 0.56, yBase: 0.77, leftW: 0.372, rightW: 0.388, droop: 0.062, shift: 0.005 },
+            { yTop: 0.69, yBase: 0.89, leftW: 0.435, rightW: 0.420, droop: 0.068, shift: -0.005 }
           ];
-          /* Deterministic organic asymmetry (architectural woodcut rhythm, not rigid triangle) */
-          const jitter = [-0.018, 0.014, -0.01, 0.02, -0.015, 0.011, -0.008, 0.016];
-          let idx = 0;
-          tiers.forEach((tier, tIdx) => {
-            for (let i = 0; i < tier.count; i += 1) {
-              const p = tier.count > 1 ? i / (tier.count - 1) : 0;
-              const y = tier.y0 + (tier.y1 - tier.y0) * p;
-              const halfW = (tier.w0 + (tier.w1 - tier.w0) * p) * 0.5;
-              const shift = jitter[(idx * 3 + tIdx) % jitter.length];
-              const leftTrim = jitter[(idx + 2) % jitter.length] * 0.5;
-              const rightTrim = jitter[(idx + 5) % jitter.length] * 0.5;
-              this.bars.push({
-                y,
-                x1: -halfW + shift + leftTrim,
-                x2: halfW + shift + rightTrim,
-                thickness: tIdx === 3 && i >= 6 ? 2.1 : 1.75,
-                tier: tIdx,
-                index: idx
+
+          this.tiers = tierSpecs.map((t, idx) => {
+            /* Deterministic fine hand-drawn pen needles along each bough tier */
+            const needles = [];
+            const needleCount = 9 + idx * 3;
+            for (let i = 0; i < needleCount; i += 1) {
+              const u = (i + 0.5) / needleCount; /* 0..1 left to right */
+              const side = (u - 0.5) * 2; /* -1..1 */
+              const span = side < 0 ? t.leftW : t.rightW;
+              const dist = Math.abs(side);
+              const nx = t.shift + side * span * (0.35 + 0.62 * ((i * 7) % 10) / 10);
+              const ny = t.yTop + (t.yBase - t.yTop) * (0.28 + 0.68 * dist) + Math.sin(i * 2.1) * 0.008;
+              const len = 0.018 + (idx * 0.0025) + ((i * 3) % 5) * 0.003;
+              const angle = (side < 0 ? Math.PI - 0.48 : 0.48) + side * 0.22 + ((i % 3) - 1) * 0.14;
+              needles.push({
+                x1: nx,
+                y1: ny,
+                x2: nx + Math.cos(angle) * len,
+                y2: ny + Math.sin(angle) * len,
+                bright: i % 3 === 0
               });
-              idx += 1;
             }
-          });
-          /* Bottom-to-top reveal order */
-          const total = this.bars.length;
-          this.bars.forEach((b, i) => {
-            b.revealOrder = (total - 1 - i) / Math.max(1, total - 1);
+            return {
+              ...t,
+              idx,
+              /* Bottom tier reveals first (0.0), top tier reveals last (1.0) */
+              revealOrder: (tierSpecs.length - 1 - idx) / (tierSpecs.length - 1),
+              needles
+            };
           });
 
-          /* 20 ornaments positioned at bar ends and interior rhythm points */
-          const ornSpecs = [
-            { bar: 2,  pos: 0.18 }, { bar: 4,  pos: 0.86 }, { bar: 5,  pos: 0.22 },
-            { bar: 7,  pos: 0.76 }, { bar: 9,  pos: 0.14 }, { bar: 10, pos: 0.58 },
-            { bar: 11, pos: 0.90 }, { bar: 12, pos: 0.28 }, { bar: 14, pos: 0.78 },
-            { bar: 15, pos: 0.12 }, { bar: 16, pos: 0.50 }, { bar: 17, pos: 0.88 },
-            { bar: 18, pos: 0.25 }, { bar: 19, pos: 0.68 }, { bar: 21, pos: 0.10 },
-            { bar: 22, pos: 0.44 }, { bar: 23, pos: 0.86 }, { bar: 24, pos: 0.26 },
-            { bar: 25, pos: 0.66 }, { bar: 27, pos: 0.92 }
+          /* 5 graceful catenary garland arcs draped across the spruce */
+          this.garlands = [
+            { x1: -0.095, y1: 0.21, x2: 0.135, y2: 0.255, sag: 0.036, bulbs: 3 },
+            { x1: 0.180,  y1: 0.34, x2: -0.205, y2: 0.40, sag: 0.048, bulbs: 4 },
+            { x1: -0.245, y1: 0.47, x2: 0.265, y2: 0.535, sag: 0.056, bulbs: 5 },
+            { x1: 0.305,  y1: 0.61, x2: -0.320, y2: 0.68, sag: 0.064, bulbs: 5 },
+            { x1: -0.355, y1: 0.76, x2: 0.365, y2: 0.835, sag: 0.068, bulbs: 5 }
           ];
-          this.ornaments = ornSpecs.map((sp, i) => {
-            const b = this.bars[sp.bar];
-            const nx = b.x1 + (b.x2 - b.x1) * sp.pos;
-            return {
-              nx,
-              ny: b.y,
-              tier: b.tier,
-              idx: i,
-              r: 2.4 + (i % 3) * 0.45,
-              colorIdx: i % 3,
-              customColor: null,
-              burst: 0,
-              litAt: 1.55 + (i / ornSpecs.length) * 0.95
-            };
+
+          /* 22 poised bulbs perched right along the catenary arcs */
+          this.bulbs = [];
+          let bIdx = 0;
+          this.garlands.forEach((g, gIdx) => {
+            const cx = (g.x1 + g.x2) * 0.5;
+            const cy = (g.y1 + g.y2) * 0.5 + g.sag;
+            for (let i = 0; i < g.bulbs; i += 1) {
+              const t = (i + 0.65) / (g.bulbs + 0.3);
+              const u = 1 - t;
+              const nx = u * u * g.x1 + 2 * u * t * cx + t * t * g.x2;
+              const ny = u * u * g.y1 + 2 * u * t * cy + t * t * g.y2;
+              this.bulbs.push({
+                nx,
+                ny,
+                tier: gIdx + 1,
+                idx: bIdx,
+                r: 2.15 + (bIdx % 3) * 0.38,
+                colorIdx: bIdx % 3,
+                customColor: null,
+                burst: 0,
+                litAt: 1.55 + (bIdx / 22) * 0.95
+              });
+              bIdx += 1;
+            }
           });
         }
 
         setCard(card) {
           this.card = card;
-          this.ornaments.forEach((o, i) => {
-            o.colorIdx = i % card.colors.length;
-            o.customColor = null;
-            o.burst = 0;
+          this.bulbs.forEach((b, i) => {
+            b.colorIdx = i % card.colors.length;
+            b.customColor = null;
+            b.burst = 0;
           });
         }
 
@@ -4362,7 +4338,7 @@ var qrcode = function() {
           this.canvas.height = Math.floor(this.h * dpr);
           this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          this.baseH = Math.min(this.h * 0.46, this.w * 0.84, 370);
+          this.baseH = Math.min(this.h * 0.50, this.w * 0.86, 400);
           const dock = this.getDockLayout();
           if (this.onDockHeight) {
             this.onDockHeight(dock.spacerHeight);
@@ -4372,7 +4348,7 @@ var qrcode = function() {
         getCenterLayout() {
           return {
             x: this.w * 0.5,
-            y: this.h * 0.24,
+            y: this.h * 0.21,
             scale: 1.0
           };
         }
@@ -4380,30 +4356,32 @@ var qrcode = function() {
         getDockLayout() {
           const isCompact = this.h <= 700;
           const isMobile = this.w < 768;
-          const scale = isCompact ? 0.45 : (isMobile ? 0.50 : 0.56);
-          const topOffset = isCompact ? 46 : (isMobile ? 54 : 62);
+          const scale = isCompact ? 0.46 : (isMobile ? 0.52 : 0.58);
+          const topOffset = isCompact ? 48 : (isMobile ? 56 : 64);
           const drawnH = this.baseH * scale;
           return {
             x: this.w * 0.5,
-            y: topOffset + 10,
+            y: topOffset + 8,
             scale,
-            spacerHeight: Math.round(drawnH + (isCompact ? 26 : 36))
+            spacerHeight: Math.round(drawnH + (isCompact ? 22 : 34))
           };
         }
 
         seedSnow() {
-          const count = 12;
+          const count = 21;
           this.snow = [];
           for (let i = 0; i < count; i += 1) {
+            const depth = 0.4 + Math.random() * 0.9;
             this.snow.push({
               x: Math.random() * this.w,
               y: Math.random() * this.h,
-              vy: 0.14 + Math.random() * 0.2,
-              swayAmp: 0.12 + Math.random() * 0.2,
-              swaySpeed: 0.0005 + Math.random() * 0.0006,
+              vy: (0.16 + Math.random() * 0.26) * depth,
+              wind: 0.08 + Math.random() * 0.14,
+              swayAmp: 0.14 + Math.random() * 0.22,
+              swaySpeed: 0.00055 + Math.random() * 0.00065,
               phase: Math.random() * Math.PI * 2,
-              r: 1.05 + (i % 2) * 0.45,
-              alpha: 0.16 + Math.random() * 0.12
+              r: (0.9 + Math.random() * 1.45) * Math.sqrt(depth),
+              alpha: 0.14 + Math.random() * 0.26
             });
           }
         }
@@ -4411,34 +4389,30 @@ var qrcode = function() {
         setPhase(p) {
           this.phase = p;
           const now = performance.now();
-          if (p === 1) {
-            this.phaseStart = now;
-          } else if (p === 2) {
-            this.glideStart = now;
-          }
+          if (p === 1) this.phaseStart = now;
+          else if (p === 2) this.glideStart = now;
         }
 
         getStarScreenPos() {
           return {
             x: this.curX,
-            y: this.curY - 0.035 * this.baseH * this.curScale
+            y: this.curY + 0.008 * this.baseH * this.curScale
           };
         }
 
-        getOrnamentScreenPos(o) {
+        getBulbScreenPos(b) {
           const s = this.baseH * this.curScale;
           return {
-            x: this.curX + o.nx * s,
-            y: this.curY + o.ny * s
+            x: this.curX + b.nx * s,
+            y: this.curY + b.ny * s
           };
         }
 
-        /* Hit-test within 24px radius of star or ornaments (works during Phase 1, 2, 3) */
         hitTest(clientX, clientY) {
           if (this.phase === 0) {
-            const top = this.curY - 30;
+            const top = this.curY - 24;
             const bot = this.curY + this.baseH * this.curScale + 20;
-            const halfW = this.baseH * this.curScale * 0.36;
+            const halfW = this.baseH * this.curScale * 0.44;
             if (clientY >= top && clientY <= bot && Math.abs(clientX - this.curX) <= halfW) {
               return { type: 'tree' };
             }
@@ -4453,59 +4427,59 @@ var qrcode = function() {
 
           let best = null;
           let bestDist = RADIUS;
-          for (let i = 0; i < this.ornaments.length; i += 1) {
-            const op = this.getOrnamentScreenPos(this.ornaments[i]);
-            const d = Math.hypot(clientX - op.x, clientY - op.y);
+          for (let i = 0; i < this.bulbs.length; i += 1) {
+            const bp = this.getBulbScreenPos(this.bulbs[i]);
+            const d = Math.hypot(clientX - bp.x, clientY - bp.y);
             if (d <= bestDist) {
               bestDist = d;
-              best = { type: 'ornament', ornament: this.ornaments[i], x: op.x, y: op.y };
+              best = { type: 'bulb', bulb: this.bulbs[i], x: bp.x, y: bp.y };
             }
           }
           return best;
         }
 
-        tapOrnament(orn, x, y) {
-          const palette = this.card.colors.concat(EXTRA_ORNS);
-          orn.colorIdx = (orn.colorIdx + 1) % palette.length;
-          orn.customColor = palette[orn.colorIdx];
-          orn.burst = 1.0;
+        tapBulb(bulb, x, y) {
+          const palette = this.card.colors.concat(EXTRA_BULB_COLORS);
+          bulb.colorIdx = (bulb.colorIdx + 1) % palette.length;
+          bulb.customColor = palette[bulb.colorIdx];
+          bulb.burst = 1.0;
 
           if (!this.reducedMotion) {
             for (let i = 0; i < 4; i += 1) {
-              const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.8;
-              const speed = 0.7 + Math.random() * 1.4;
+              const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.7;
+              const speed = 0.65 + Math.random() * 1.3;
               this.sparks.push({
                 x,
                 y,
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed + 0.3,
-                gravity: 0.05,
+                vy: Math.sin(angle) * speed + 0.28,
+                gravity: 0.048,
                 len: 3.5 + Math.random() * 2.5,
                 life: 1.0,
                 decay: 0.025,
-                color: orn.customColor
+                color: bulb.customColor
               });
             }
           }
-          this.audio.playBell(this.card, orn.idx + orn.colorIdx, 0.14);
+          this.audio.playBell(this.card, bulb.idx + bulb.colorIdx, 0.14);
         }
 
         tapStar(x, y) {
           this.starFlash = 1.0;
           if (!this.reducedMotion) {
-            const colors = ['#E8C56E', '#EAE7E0'].concat(this.card.colors);
-            for (let i = 0; i < 18; i += 1) {
-              const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.18;
-              const speed = 1.3 + Math.random() * 2.1;
+            const colors = ['#F3D282', '#EFEBE2'].concat(this.card.colors);
+            for (let i = 0; i < 16; i += 1) {
+              const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.18;
+              const speed = 1.2 + Math.random() * 1.9;
               this.sparks.push({
                 x,
                 y,
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - 0.35,
-                gravity: 0.036,
+                vy: Math.sin(angle) * speed - 0.3,
+                gravity: 0.035,
                 len: 5 + Math.random() * 4,
                 life: 1.0,
-                decay: 0.017 + Math.random() * 0.008,
+                decay: 0.018 + Math.random() * 0.008,
                 color: colors[i % colors.length]
               });
             }
@@ -4526,93 +4500,143 @@ var qrcode = function() {
               ch,
               startX: fromX + (idx - chars.length / 2) * 8,
               startY: fromY,
-              ctrlX: (fromX + sp.x) / 2 + (Math.random() - 0.5) * 88,
-              ctrlY: (fromY + sp.y) / 2 - 48,
+              ctrlX: (fromX + sp.x) / 2 + (Math.random() - 0.5) * 86,
+              ctrlY: (fromY + sp.y) / 2 - 46,
               t: -idx * 0.05,
               speed: 0.022,
-              color: idx % 2 === 0 ? '#E8C56E' : '#EAE7E0',
+              color: idx % 2 === 0 ? '#F3D282' : '#EFEBE2',
               isLast: idx === chars.length - 1,
               onArrive
             });
           });
         }
 
-        /* Compute ornament brightness (0.28..1.0) for each of the 10 distinct light modes */
-        ornamentIntensity(o, sec) {
-          if (this.reducedMotion) return 0.9;
+        bulbIntensity(b, sec) {
+          if (this.reducedMotion) return 0.92;
           const p = this.card.lightPattern;
           let wave = 0.85;
           switch (p) {
             case 'breathe':
-              wave = 0.62 + 0.38 * Math.sin(sec * 1.45);
+              wave = 0.64 + 0.36 * Math.sin(sec * 1.45);
               break;
             case 'wave-up':
-              wave = 0.55 + 0.45 * Math.sin(sec * 2.3 + o.ny * 7.5);
+              wave = 0.56 + 0.44 * Math.sin(sec * 2.25 + b.ny * 7.2);
               break;
             case 'rare-sparks': {
-              const s = Math.sin(sec * 1.2 + o.idx * 2.1);
-              wave = s > 0.82 ? 1.0 : 0.44 + 0.16 * Math.max(0, s);
+              const s = Math.sin(sec * 1.25 + b.idx * 2.05);
+              wave = s > 0.8 ? 1.0 : 0.46 + 0.16 * Math.max(0, s);
               break;
             }
             case 'checker':
-              wave = ((o.idx + Math.floor(sec * 1.9)) % 2 === 0) ? 0.96 : 0.34;
+              wave = ((b.idx + Math.floor(sec * 1.85)) % 2 === 0) ? 0.96 : 0.36;
               break;
             case 'spiral-up':
-              wave = 0.52 + 0.48 * Math.sin(sec * 2.6 + o.ny * 6.5 - o.nx * 5.0);
+              wave = 0.54 + 0.46 * Math.sin(sec * 2.55 + b.ny * 6.2 - b.nx * 4.8);
               break;
             case 'wave-down':
-              wave = 0.55 + 0.45 * Math.sin(sec * 2.3 - o.ny * 7.5);
+              wave = 0.56 + 0.44 * Math.sin(sec * 2.25 - b.ny * 7.2);
               break;
             case 'center-pulse': {
-              const dist = Math.hypot(o.nx * 1.5, o.ny - 0.48);
-              wave = 0.54 + 0.46 * Math.sin(sec * 2.0 - dist * 6.5);
+              const dist = Math.hypot(b.nx * 1.4, b.ny - 0.5);
+              wave = 0.56 + 0.44 * Math.sin(sec * 2.0 - dist * 6.4);
               break;
             }
             case 'diagonal-wave':
-              wave = 0.54 + 0.46 * Math.sin(sec * 2.5 + (o.nx * 4.5 + o.ny * 5.0));
+              wave = 0.56 + 0.44 * Math.sin(sec * 2.4 + (b.nx * 4.4 + b.ny * 4.8));
               break;
             case 'tier-shimmer':
-              wave = 0.54 + 0.46 * Math.sin(sec * 1.9 - o.tier * 1.35);
+              wave = 0.56 + 0.44 * Math.sin(sec * 1.9 - b.tier * 1.3);
               break;
             case 'calm-twinkle':
             default:
-              wave = 0.60 + 0.40 * Math.sin(sec * 1.7 + o.idx * 1.47);
+              wave = 0.62 + 0.38 * Math.sin(sec * 1.65 + b.idx * 1.42);
               break;
           }
-          return Math.min(1, wave + this.notePulse * 0.18 + o.burst * 0.4);
+          return Math.min(1, wave + this.notePulse * 0.18 + b.burst * 0.42);
         }
 
-        drawCrossStar(ctx, x, y, scale, alpha, flash) {
-          const arm = (6.8 + flash * 3.2) * Math.max(0.72, scale);
-          const diag = arm * 0.44;
-          const haloR = (7.5 + flash * 4.5) * Math.max(0.75, scale);
+        /* Draw one organic feathered Bezier bough tier */
+        traceBoughPath(ctx, cx, cy, s, t, expandX, offsetY) {
+          const topX = cx + t.shift * 0.45 * s;
+          const topY = cy + (t.yTop + offsetY) * s;
+          const baseY = cy + (t.yBase + offsetY) * s;
+          const lx = cx + (t.shift - t.leftW * expandX) * s;
+          const rx = cx + (t.shift + t.rightW * expandX) * s;
+          const droop = t.droop * s;
+
+          ctx.beginPath();
+          ctx.moveTo(topX, topY);
+          /* Right organic sweep curving softly outward then drooping at tip */
+          ctx.bezierCurveTo(
+            cx + (t.shift + t.rightW * 0.34 * expandX) * s, topY + (baseY - topY) * 0.32,
+            cx + (t.shift + t.rightW * 0.78 * expandX) * s, baseY - droop * 0.45,
+            rx, baseY + droop * 0.35
+          );
+          /* Scalloped organic underside returning across 3 soft hanging bough lobes */
+          const midRX = cx + (t.shift + t.rightW * 0.44 * expandX) * s;
+          const midLX = cx + (t.shift - t.leftW * 0.44 * expandX) * s;
+          ctx.quadraticCurveTo(rx - (rx - midRX) * 0.38, baseY + droop * 0.05, midRX, baseY + droop * 0.55);
+          ctx.quadraticCurveTo(cx + t.shift * s + 0.02 * s, baseY + droop * 0.12, cx + t.shift * s, baseY + droop * 0.68);
+          ctx.quadraticCurveTo(cx + t.shift * s - 0.02 * s, baseY + droop * 0.10, midLX, baseY + droop * 0.52);
+          ctx.quadraticCurveTo(lx + (midLX - lx) * 0.38, baseY + droop * 0.04, lx, baseY + droop * 0.32);
+          /* Left organic sweep back up to crown */
+          ctx.bezierCurveTo(
+            cx + (t.shift - t.leftW * 0.78 * expandX) * s, baseY - droop * 0.48,
+            cx + (t.shift - t.leftW * 0.34 * expandX) * s, topY + (baseY - topY) * 0.30,
+            topX, topY
+          );
+          ctx.closePath();
+        }
+
+        /* Refined 8-ray elongated brass diamond star (#F3D282) */
+        drawDiamondStar(ctx, x, y, scale, alpha, flash) {
+          const major = (10.5 + flash * 3.8) * Math.max(0.7, scale);
+          const minor = major * 0.22;
+          const diag = major * 0.46;
+          const diagW = minor * 0.65;
+          const haloR = (10 + flash * 5) * Math.max(0.75, scale);
 
           ctx.save();
           ctx.globalAlpha = alpha;
 
-          /* Tight dense brass halo (5-8px, not a giant blurry blob) */
           const grad = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-          grad.addColorStop(0, 'rgba(232, 197, 110, 0.34)');
-          grad.addColorStop(1, 'rgba(232, 197, 110, 0)');
+          grad.addColorStop(0, 'rgba(243, 210, 130, 0.34)');
+          grad.addColorStop(1, 'rgba(243, 210, 130, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(x, y, haloR, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = flash > 0.3 ? '#EAE7E0' : '#E8C56E';
-          ctx.lineWidth = 1.5;
-          ctx.lineCap = 'butt';
-
+          /* Secondary 45-degree slender rays */
+          ctx.fillStyle = 'rgba(243, 210, 130, 0.68)';
           ctx.beginPath();
-          ctx.moveTo(x, y - arm);
-          ctx.lineTo(x, y + arm);
-          ctx.moveTo(x - arm, y);
-          ctx.lineTo(x + arm, y);
-          ctx.moveTo(x - diag, y - diag);
-          ctx.lineTo(x + diag, y + diag);
-          ctx.moveTo(x + diag, y - diag);
-          ctx.lineTo(x - diag, y + diag);
-          ctx.stroke();
+          for (let i = 0; i < 4; i += 1) {
+            const a = Math.PI / 4 + i * (Math.PI / 2);
+            const ca = Math.cos(a);
+            const sa = Math.sin(a);
+            const px = -sa * diagW;
+            const py = ca * diagW;
+            ctx.moveTo(x + ca * diag, y + sa * diag);
+            ctx.lineTo(x + px, y + py);
+            ctx.lineTo(x - ca * diag * 0.15, y - sa * diag * 0.15);
+            ctx.lineTo(x - px, y - py);
+            ctx.closePath();
+          }
+          ctx.fill();
+
+          /* Primary 4-point elongated diamond star */
+          ctx.fillStyle = flash > 0.3 ? '#EFEBE2' : '#F3D282';
+          ctx.beginPath();
+          ctx.moveTo(x, y - major * 1.12);
+          ctx.lineTo(x + minor, y - minor);
+          ctx.lineTo(x + major * 0.88, y);
+          ctx.lineTo(x + minor, y + minor);
+          ctx.lineTo(x, y + major * 0.96);
+          ctx.lineTo(x - minor, y + minor);
+          ctx.lineTo(x - major * 0.88, y);
+          ctx.lineTo(x - minor, y - minor);
+          ctx.closePath();
+          ctx.fill();
 
           ctx.restore();
         }
@@ -4627,26 +4651,27 @@ var qrcode = function() {
           this.notePulse = Math.max(0, this.notePulse - 0.04);
           this.starFlash = Math.max(0, this.starFlash - 0.035);
 
-          /* 1. 12 rare subtle snow dots behind tree (zero blur, disabled in reduced motion) */
+          /* 1. Soft falling snowflakes with gentle wind drift behind the spruce */
           if (!this.reducedMotion) {
             for (let i = 0; i < this.snow.length; i += 1) {
-              const s = this.snow[i];
-              s.y += s.vy;
-              s.x += Math.sin(now * s.swaySpeed + s.phase) * s.swayAmp;
-              if (s.y > this.h + 8) {
-                s.y = -8;
-                s.x = Math.random() * this.w;
+              const f = this.snow[i];
+              f.y += f.vy;
+              f.x += f.wind + Math.sin(now * f.swaySpeed + f.phase) * f.swayAmp;
+              if (f.y > this.h + 10) {
+                f.y = -10;
+                f.x = Math.random() * this.w;
               }
-              if (s.x < -8) s.x = this.w + 8;
-              if (s.x > this.w + 8) s.x = -8;
-              ctx.fillStyle = 'rgba(234, 231, 224, ' + s.alpha.toFixed(2) + ')';
+              if (f.x > this.w + 10) f.x = -10;
+              if (f.x < -10) f.x = this.w + 10;
+
+              ctx.fillStyle = 'rgba(239, 235, 226, ' + f.alpha.toFixed(2) + ')';
               ctx.beginPath();
-              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
               ctx.fill();
             }
           }
 
-          /* 2. Compute current tree position & scale */
+          /* 2. Tree position & scale */
           const center = this.getCenterLayout();
           const dock = this.getDockLayout();
 
@@ -4656,7 +4681,7 @@ var qrcode = function() {
             this.curScale = center.scale;
           } else if (this.phase === 2) {
             const p = Math.min(1, (now - this.glideStart) / this.glideDuration);
-            const e = cubicBezierEaseOutExpo(p);
+            const e = easeOutExpo(p);
             this.curX = center.x + (dock.x - center.x) * e;
             this.curY = center.y + (dock.y - center.y) * e;
             this.curScale = center.scale + (dock.scale - center.scale) * e;
@@ -4669,104 +4694,186 @@ var qrcode = function() {
           const s = this.baseH * this.curScale;
           const elapsed1 = (now - this.phaseStart) * 0.001;
 
-          /* 3. Draw sculptural horizontal-bar pine tree */
-          let treeAlpha = 1.0;
-          let pineMix = 1.0;
-          let drawProgress = 1.0;
+          /* Subtle warm ambient reflection near lit garland (rgba(229,193,120,0.08), NOT neon) */
+          if (this.phase >= 2 || (this.phase === 1 && elapsed1 > 1.5)) {
+            const warmFade = this.phase === 1 && !this.reducedMotion
+              ? Math.min(1, (elapsed1 - 1.5) / 1.1)
+              : 1;
+            const wr = s * 0.58;
+            const wg = ctx.createRadialGradient(this.curX, this.curY + s * 0.52, 0, this.curX, this.curY + s * 0.52, wr);
+            wg.addColorStop(0, 'rgba(229, 193, 120, ' + (0.08 * warmFade).toFixed(3) + ')');
+            wg.addColorStop(1, 'rgba(229, 193, 120, 0)');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.arc(this.curX, this.curY + s * 0.52, wr, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
+          /* Warm-up brightness curve during Phase 1 (0..1.35s, gentle, never harsh strobe) */
+          let treeAlpha = 1.0;
+          let revealP = 1.0;
           if (this.phase === 0) {
-            treeAlpha = 0.22;
-            pineMix = 0.55;
+            treeAlpha = 0.32;
           } else if (this.phase === 1 && !this.reducedMotion) {
-            drawProgress = Math.min(1, elapsed1 / 1.25);
-            /* Safe warm-up bulb brightness curve (<= 3 oscillations/s over 0..1.4s) */
-            if (elapsed1 < 1.4) {
-              const w = Math.sin(elapsed1 * Math.PI * 3.8);
-              const settle = elapsed1 / 1.4;
-              pineMix = Math.max(0.18, Math.min(1, 0.45 + 0.55 * settle + 0.34 * w * (1 - settle * 0.7)));
-              treeAlpha = 0.42 + 0.58 * pineMix;
+            revealP = Math.min(1, elapsed1 / 1.25);
+            if (elapsed1 < 1.35) {
+              const settle = elapsed1 / 1.35;
+              const wobble = 0.14 * Math.sin(elapsed1 * Math.PI * 3.4) * (1 - settle * 0.7);
+              treeAlpha = Math.max(0.32, Math.min(1, 0.45 + 0.55 * settle + wobble));
             }
           }
 
-          const barColor = mixColor(PINE_DIM, PINE_BRIGHT, pineMix);
+          /* 3. Soft ground shadow + tapered wooden trunk (#2D2620) */
           ctx.save();
           ctx.globalAlpha = treeAlpha;
-          ctx.strokeStyle = barColor;
-          ctx.lineCap = 'butt';
 
-          for (let i = 0; i < this.bars.length; i += 1) {
-            const b = this.bars[i];
-            if (this.phase === 1 && !this.reducedMotion && b.revealOrder > drawProgress) continue;
-            const y = this.curY + b.y * s;
-            const x1 = this.curX + b.x1 * s;
-            const x2 = this.curX + b.x2 * s;
-            ctx.lineWidth = Math.max(1.2, b.thickness * Math.max(0.75, this.curScale));
+          if (this.phase !== 1 || revealP > 0.05 || this.reducedMotion) {
+            /* Soft elliptical floor anchor shadow */
+            const shY = this.curY + 0.995 * s;
+            const shRx = 0.25 * s;
+            const shRy = 0.024 * s;
+            const shGrad = ctx.createRadialGradient(this.curX, shY, 0, this.curX, shY, shRx);
+            shGrad.addColorStop(0, 'rgba(6, 11, 10, 0.62)');
+            shGrad.addColorStop(1, 'rgba(6, 11, 10, 0)');
+            ctx.save();
+            ctx.translate(this.curX, shY);
+            ctx.scale(1, shRy / Math.max(1, shRx));
+            ctx.fillStyle = shGrad;
             ctx.beginPath();
-            ctx.moveTo(x1, y);
-            ctx.lineTo(x2, y);
+            ctx.arc(0, 0, shRx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            /* Tapered organic spruce trunk */
+            const trTop = this.curY + 0.85 * s;
+            const trBot = this.curY + 0.99 * s;
+            const topHalf = 0.017 * s;
+            const botHalf = 0.030 * s;
+            ctx.fillStyle = '#2D2620';
+            ctx.beginPath();
+            ctx.moveTo(this.curX - topHalf, trTop);
+            ctx.lineTo(this.curX + topHalf, trTop);
+            ctx.quadraticCurveTo(this.curX + botHalf * 0.9, (trTop + trBot) * 0.55, this.curX + botHalf, trBot);
+            ctx.quadraticCurveTo(this.curX, trBot + 0.008 * s, this.curX - botHalf, trBot);
+            ctx.quadraticCurveTo(this.curX - botHalf * 0.9, (trTop + trBot) * 0.55, this.curX - topHalf, trTop);
+            ctx.closePath();
+            ctx.fill();
+
+            /* Subtle warm bark highlight stroke */
+            ctx.strokeStyle = 'rgba(130, 108, 86, 0.22)';
+            ctx.lineWidth = Math.max(1, 1.1 * this.curScale);
+            ctx.beginPath();
+            ctx.moveTo(this.curX - topHalf * 0.2, trTop + 2);
+            ctx.lineTo(this.curX - botHalf * 0.25, trBot - 2);
             ctx.stroke();
           }
 
-          /* Architectural trunk + quiet plinth dash */
-          if (this.phase !== 1 || drawProgress > 0.08 || this.reducedMotion) {
-            const trunkTop = this.curY + 0.915 * s;
-            const trunkBot = this.curY + 0.985 * s;
-            const gap = 3.2 * Math.max(0.75, this.curScale);
-            ctx.lineWidth = Math.max(1.2, 1.6 * Math.max(0.75, this.curScale));
-            ctx.beginPath();
-            ctx.moveTo(this.curX - gap, trunkTop);
-            ctx.lineTo(this.curX - gap, trunkBot);
-            ctx.moveTo(this.curX + gap, trunkTop);
-            ctx.lineTo(this.curX + gap, trunkBot);
-            ctx.moveTo(this.curX - 0.11 * s, trunkBot + 2);
-            ctx.lineTo(this.curX + 0.11 * s, trunkBot + 2);
-            ctx.stroke();
+          /* 4. Multi-layered organic spruce tiers (bottom -> top for natural overlapping depth) */
+          for (let i = this.tiers.length - 1; i >= 0; i -= 1) {
+            const t = this.tiers[i];
+            if (this.phase === 1 && !this.reducedMotion && t.revealOrder > revealP) continue;
+
+            /* Back shadow pine layer (#143628) */
+            this.traceBoughPath(ctx, this.curX, this.curY, s, t, 1.05, 0.014);
+            ctx.fillStyle = '#143628';
+            ctx.fill();
+
+            /* Mid rich pine foliage (#1F563E) */
+            this.traceBoughPath(ctx, this.curX, this.curY, s, t, 0.96, 0.0);
+            ctx.fillStyle = '#1F563E';
+            ctx.fill();
+
+            /* Fine pen-illustration needle strokes & highlighted branch tips (#3E8963 / #55A67B) */
+            ctx.lineWidth = Math.max(0.85, 1.15 * Math.max(0.7, this.curScale));
+            ctx.lineCap = 'round';
+            for (let j = 0; j < t.needles.length; j += 1) {
+              const n = t.needles[j];
+              ctx.strokeStyle = n.bright ? 'rgba(85, 166, 123, 0.58)' : 'rgba(62, 137, 99, 0.62)';
+              ctx.beginPath();
+              ctx.moveTo(this.curX + n.x1 * s, this.curY + n.y1 * s);
+              ctx.lineTo(this.curX + n.x2 * s, this.curY + n.y2 * s);
+              ctx.stroke();
+            }
           }
+
+          /* 5. Delicate sagging catenary garland threads across tiers */
+          if (this.phase >= 1 && (this.phase >= 2 || this.reducedMotion || elapsed1 >= 1.35)) {
+            const gAlpha = this.phase === 1 && !this.reducedMotion
+              ? Math.min(1, (elapsed1 - 1.35) / 0.5)
+              : 1;
+            ctx.save();
+            ctx.globalAlpha = treeAlpha * gAlpha;
+            ctx.strokeStyle = 'rgba(232, 201, 122, 0.22)';
+            ctx.lineWidth = Math.max(0.85, 1.05 * Math.max(0.75, this.curScale));
+            for (let i = 0; i < this.garlands.length; i += 1) {
+              const g = this.garlands[i];
+              const x1 = this.curX + g.x1 * s;
+              const y1 = this.curY + g.y1 * s;
+              const x2 = this.curX + g.x2 * s;
+              const y2 = this.curY + g.y2 * s;
+              const cx = (x1 + x2) * 0.5;
+              const cy = (y1 + y2) * 0.5 + g.sag * s;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.quadraticCurveTo(cx, cy, x2, y2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
           ctx.restore();
 
-          /* 4. Draw Geometric Cross-Star & 20 Miniature Ornaments */
+          /* 6. Brass 8-point diamond star & 22 warm poised bulbs */
           const sp = this.getStarScreenPos();
           if (this.phase === 0) {
-            this.drawCrossStar(ctx, sp.x, sp.y, this.curScale, 0.22, 0);
+            /* Quiet warm single gleam on top star in Phase 0 */
+            const gleam = this.reducedMotion ? 0.58 : (0.45 + 0.2 * Math.sin(sec * 1.8));
+            this.drawDiamondStar(ctx, sp.x, sp.y, this.curScale, gleam, 0);
           } else {
-            const starOn = this.phase >= 2 || this.reducedMotion || elapsed1 >= 1.38;
+            const starOn = this.phase >= 2 || this.reducedMotion || elapsed1 >= 1.32;
             if (starOn) {
-              const starFade = this.phase === 1 && !this.reducedMotion ? Math.min(1, (elapsed1 - 1.38) / 0.25) : 1;
-              const starBreath = this.reducedMotion ? 1 : (0.88 + 0.12 * Math.sin(sec * 2.1));
-              this.drawCrossStar(ctx, sp.x, sp.y, this.curScale, starFade * starBreath, this.starFlash);
+              const sf = this.phase === 1 && !this.reducedMotion ? Math.min(1, (elapsed1 - 1.32) / 0.28) : 1;
+              const sb = this.reducedMotion ? 1 : (0.9 + 0.1 * Math.sin(sec * 2.0));
+              this.drawDiamondStar(ctx, sp.x, sp.y, this.curScale, sf * sb, this.starFlash);
             }
 
-            for (let i = 0; i < this.ornaments.length; i += 1) {
-              const o = this.ornaments[i];
-              o.burst = Math.max(0, o.burst - 0.05);
-              const isLit = this.phase >= 2 || this.reducedMotion || elapsed1 >= o.litAt;
+            for (let i = 0; i < this.bulbs.length; i += 1) {
+              const b = this.bulbs[i];
+              b.burst = Math.max(0, b.burst - 0.05);
+              const isLit = this.phase >= 2 || this.reducedMotion || elapsed1 >= b.litAt;
               if (!isLit) continue;
 
-              const op = this.getOrnamentScreenPos(o);
-              const colHex = o.customColor || this.card.colors[o.colorIdx % this.card.colors.length];
+              const bp = this.getBulbScreenPos(b);
+              const colHex = b.customColor || this.card.colors[b.colorIdx % this.card.colors.length];
               const rgb = hexToRgb(colHex);
-              const intensity = this.ornamentIntensity(o, sec);
-              const rad = o.r * Math.max(0.72, Math.sqrt(this.curScale));
-              const haloR = (5.5 + intensity * 2.6 + o.burst * 3.5) * Math.max(0.75, Math.sqrt(this.curScale));
+              const intensity = this.bulbIntensity(b, sec);
+              const rad = b.r * Math.max(0.72, Math.sqrt(this.curScale));
+              const haloR = (6.2 + intensity * 2.8 + b.burst * 3.2) * Math.max(0.75, Math.sqrt(this.curScale));
 
-              /* Tight dense halo (5-8px) */
-              const grad = ctx.createRadialGradient(op.x, op.y, 0, op.x, op.y, haloR);
-              grad.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (0.34 * intensity).toFixed(2) + ')');
+              /* Short gentle warm halo (6-9px) */
+              const grad = ctx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, haloR);
+              grad.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (0.42 * intensity).toFixed(2) + ')');
               grad.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
               ctx.fillStyle = grad;
               ctx.beginPath();
-              ctx.arc(op.x, op.y, haloR, 0, Math.PI * 2);
+              ctx.arc(bp.x, bp.y, haloR, 0, Math.PI * 2);
               ctx.fill();
 
-              /* Crisp core dot (2.2-3.4px) */
-              ctx.fillStyle = o.burst > 0.35 ? '#EAE7E0' : 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + intensity.toFixed(2) + ')';
+              /* Colored bulb body */
+              ctx.fillStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (0.65 + 0.35 * intensity).toFixed(2) + ')';
               ctx.beginPath();
-              ctx.arc(op.x, op.y, rad, 0, Math.PI * 2);
+              ctx.arc(bp.x, bp.y, rad, 0, Math.PI * 2);
+              ctx.fill();
+
+              /* Crisp bright filament core */
+              ctx.fillStyle = 'rgba(248, 245, 236, ' + (0.55 * intensity + b.burst * 0.45).toFixed(2) + ')';
+              ctx.beginPath();
+              ctx.arc(bp.x, bp.y, rad * 0.48, 0, Math.PI * 2);
               ctx.fill();
             }
           }
 
-          /* 5. Geometric Sparks & Star Firework Strokes */
+          /* 7. Delicate thin-stroke sparks & star firework */
           for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
             const p = this.sparks[i];
             p.x += p.vx;
@@ -4782,7 +4889,7 @@ var qrcode = function() {
             ctx.save();
             ctx.globalAlpha = Math.max(0, p.life);
             ctx.strokeStyle = p.color;
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p.x - Math.cos(ang) * p.len, p.y - Math.sin(ang) * p.len);
@@ -4790,7 +4897,7 @@ var qrcode = function() {
             ctx.restore();
           }
 
-          /* 6. Flying Wish Strokes / Characters to Star */
+          /* 8. Flying Wish Word Letters to Star */
           for (let i = this.wishes.length - 1; i >= 0; i -= 1) {
             const w = this.wishes[i];
             w.t += w.speed;
@@ -4806,21 +4913,21 @@ var qrcode = function() {
             const y = u * u * w.startY + 2 * u * w.t * w.ctrlY + w.t * w.t * sp.y;
 
             ctx.save();
-            ctx.globalAlpha = Math.min(1, (1 - w.t) * 1.7);
+            ctx.globalAlpha = Math.min(1, (1 - w.t) * 1.65);
             ctx.fillStyle = w.color;
-            ctx.font = '500 13px "IBM Plex Mono", monospace';
+            ctx.font = '400 13px "Onest", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(w.ch, x, y);
             ctx.restore();
           }
 
-          /* 7. Live 5-char Equalizer */
-          if (this.eqEl && now - this.lastEqAt > 85) {
+          /* 9. Smoothly update 3 thin CSS sound bars */
+          if (this.eqBars && this.eqBars.length === 3 && now - this.lastEqAt > 95) {
             this.lastEqAt = now;
-            const eqStr = this.audio.getEqualizer5(now);
-            if (this.eqEl.textContent !== eqStr) {
-              this.eqEl.textContent = eqStr;
+            const heights = this.audio.getBarHeights(now);
+            for (let i = 0; i < 3; i += 1) {
+              this.eqBars[i].style.height = heights[i] + 'px';
             }
           }
         }
@@ -4844,14 +4951,12 @@ var qrcode = function() {
       const canvasEl = document.getElementById('stage-canvas');
 
       const cardView = document.getElementById('card-view');
-      const edgeYear = document.getElementById('edge-year');
-      const edgeStatus = document.getElementById('edge-status');
+      const yearBtn = document.getElementById('year-btn');
       const ignitePrompt = document.getElementById('ignite-prompt');
-      const igniteTarget = document.getElementById('ignite-target');
+      const igniteFor = document.getElementById('ignite-for');
       const igniteBtn = document.getElementById('ignite-btn');
-      const readingPane = document.getElementById('reading-pane');
-      const asideIndex = document.getElementById('aside-index');
-      const asideMeta = document.getElementById('aside-meta');
+      const messageStage = document.getElementById('message-stage');
+      const messageFor = document.getElementById('message-for');
       const msgParagraphs = document.getElementById('msg-paragraphs');
       const msgSign = document.getElementById('msg-sign');
       const msgPs = document.getElementById('msg-ps');
@@ -4859,24 +4964,25 @@ var qrcode = function() {
       const wishBar = document.getElementById('wish-bar');
       const wishInput = document.getElementById('wish-input');
       const wishCancel = document.getElementById('wish-cancel');
-      const deckFooter = document.getElementById('deck-footer');
+      const cardFooter = document.getElementById('card-footer');
       const psBtn = document.getElementById('ps-btn');
-      const psSep = document.getElementById('ps-sep');
-      const yearRitualBtn = document.getElementById('year-ritual-btn');
       const wishOpenBtn = document.getElementById('wish-open-btn');
-      const soundBtn = document.getElementById('sound-btn');
-      const soundEq = document.getElementById('sound-eq');
-      const replayBtn = document.getElementById('replay-btn');
       const nextBtn = document.getElementById('next-btn');
-      const nextSep = document.getElementById('next-sep');
+      const replayBtn = document.getElementById('replay-btn');
+      const soundBtn = document.getElementById('sound-btn');
+      const eqBars = [
+        document.getElementById('eq-bar-0'),
+        document.getElementById('eq-bar-1'),
+        document.getElementById('eq-bar-2')
+      ];
       const creatorView = document.getElementById('creator-view');
 
-      let treeCanvas = null;
-      const audio = new ImprintAudio(() => {
-        if (treeCanvas) treeCanvas.pulseNote();
+      let spruceCanvas = null;
+      const audio = new SpruceAudio(() => {
+        if (spruceCanvas) spruceCanvas.pulseNote();
       });
 
-      treeCanvas = new SculpturalTreeCanvas(canvasEl, soundEq, audio, (spacerH) => {
+      spruceCanvas = new OrganicSpruceCanvas(canvasEl, eqBars, audio, (spacerH) => {
         root.style.setProperty('--tree-dock-h', spacerH + 'px');
       });
 
@@ -4911,7 +5017,7 @@ var qrcode = function() {
       function updateSoundUI(isOn) {
         soundBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
         if (!isOn) {
-          soundEq.textContent = '▁▁▁▁▁';
+          eqBars.forEach((b) => { b.style.height = '3px'; });
         }
       }
 
@@ -4939,15 +5045,16 @@ var qrcode = function() {
       }
 
       function renderCardContent(card) {
-        treeCanvas.setCard(card);
+        spruceCanvas.setCard(card);
         root.style.setProperty('--accent', card.colors[0]);
-        root.dataset.preset = card.num;
-        root.dataset.key = card.keyName;
-        root.dataset.lightMode = card.lightPattern;
 
-        edgeStatus.textContent = state.to ? state.to : ('№ ' + card.num + ' / 10');
-        asideIndex.textContent = '2027 · № ' + card.num;
-        asideMeta.textContent = card.title + ' · ' + card.keyName;
+        if (state.to) {
+          messageFor.hidden = false;
+          messageFor.textContent = 'Для ' + state.to;
+        } else {
+          messageFor.hidden = true;
+          messageFor.textContent = '';
+        }
 
         /* Strictly textContent for every paragraph (XSS-safe) */
         msgParagraphs.textContent = '';
@@ -4976,15 +5083,11 @@ var qrcode = function() {
         msgPs.textContent = '';
         psBtn.setAttribute('aria-expanded', 'false');
 
-        const showPs = shouldShowPs();
-        psBtn.hidden = !showPs;
-        psSep.hidden = !showPs;
-
+        psBtn.hidden = !shouldShowPs();
         nextBtn.hidden = state.isPersonal;
-        nextSep.hidden = state.isPersonal;
 
         renderSavedWish();
-        readingPane.scrollTop = 0;
+        messageStage.scrollTop = 0;
       }
 
       function revealParagraphs() {
@@ -4993,7 +5096,7 @@ var qrcode = function() {
         });
       }
 
-      /* Phase 0 -> Phase 1 (5.0s center light + music) -> Phase 2 (0.95s glide up) -> Phase 3 */
+      /* Phase 0 -> Phase 1 (5.0s center) -> Phase 2 (0.9s glide up) -> Phase 3 */
       function startScenario() {
         if (state.phase !== 0) return;
         clearTimers();
@@ -5009,32 +5112,28 @@ var qrcode = function() {
 
         if (isReducedMotion()) {
           state.phase = 3;
-          treeCanvas.setPhase(3);
+          spruceCanvas.setPhase(3);
           audio.start(card);
           updateSoundUI(true);
           enterPhase3();
           return;
         }
 
-        /* Phase 1: 0.0 -> 5.0s in center */
         state.phase = 1;
         state.phase1StartedAt = performance.now();
-        treeCanvas.setPhase(1);
-        audio.playWarmSwitchClick();
+        spruceCanvas.setPhase(1);
+        audio.playWarmSwitch();
 
-        /* 1.4s: Brass cross-star ignites + soft chime */
         phaseTimers.push(window.setTimeout(() => {
-          treeCanvas.starFlash = 0.8;
+          spruceCanvas.starFlash = 0.85;
           audio.playBell(card, 7, 0.14);
-        }, 1400));
+        }, 1340));
 
-        /* 1.65s: Soft wave bells + music + quiet winter air fade in */
         phaseTimers.push(window.setTimeout(() => {
           audio.start(card);
           updateSoundUI(true);
-        }, 1680));
+        }, 1620));
 
-        /* 5.0s: Phase 2 — smooth 950ms glide to top */
         phaseTimers.push(window.setTimeout(() => {
           beginGlideUp();
         }, 5000));
@@ -5044,27 +5143,27 @@ var qrcode = function() {
         if (state.phase !== 1) return;
         clearTimers();
         state.phase = 2;
-        treeCanvas.setPhase(2);
+        spruceCanvas.setPhase(2);
 
         phaseTimers.push(window.setTimeout(() => {
           enterPhase3();
-        }, 920));
+        }, 900));
       }
 
       function enterPhase3() {
         state.phase = 3;
-        treeCanvas.setPhase(3);
+        spruceCanvas.setPhase(3);
 
-        readingPane.hidden = false;
-        deckFooter.hidden = false;
+        messageStage.hidden = false;
+        cardFooter.hidden = false;
 
         window.requestAnimationFrame(() => {
-          readingPane.classList.add('is-active');
-          deckFooter.classList.add('is-active');
+          messageStage.classList.add('is-active');
+          cardFooter.classList.add('is-active');
           revealParagraphs();
         });
 
-        liveStatus.textContent = 'Послание ' + CARDS[state.cardIndex].num + ': ' + CARDS[state.cardIndex].title;
+        liveStatus.textContent = 'Открытка раскрыта.';
       }
 
       function resetToPhase0(shouldFocus) {
@@ -5073,13 +5172,13 @@ var qrcode = function() {
         updateSoundUI(false);
 
         state.phase = 0;
-        treeCanvas.setPhase(0);
-        edgeYear.textContent = '2027';
+        spruceCanvas.setPhase(0);
+        yearBtn.textContent = '2027';
 
-        readingPane.classList.remove('is-active');
-        deckFooter.classList.remove('is-active');
-        readingPane.hidden = true;
-        deckFooter.hidden = true;
+        messageStage.classList.remove('is-active');
+        cardFooter.classList.remove('is-active');
+        messageStage.hidden = true;
+        cardFooter.hidden = true;
         wishBar.hidden = true;
         wishOpenBtn.setAttribute('aria-expanded', 'false');
 
@@ -5092,17 +5191,17 @@ var qrcode = function() {
         }
       }
 
-      function replayFiveSeconds() {
+      function replayScenario() {
         clearTimers();
         audio.stop();
         updateSoundUI(false);
-        readingPane.classList.remove('is-active');
-        deckFooter.classList.remove('is-active');
-        readingPane.hidden = true;
-        deckFooter.hidden = true;
+        messageStage.classList.remove('is-active');
+        cardFooter.classList.remove('is-active');
+        messageStage.hidden = true;
+        cardFooter.hidden = true;
         wishBar.hidden = true;
         wishOpenBtn.setAttribute('aria-expanded', 'false');
-        edgeYear.textContent = '2027';
+        yearBtn.textContent = '2027';
         state.phase = 0;
         startScenario();
       }
@@ -5119,25 +5218,24 @@ var qrcode = function() {
         } else {
           audio.currentCard = card;
         }
-        liveStatus.textContent = 'Послание ' + card.num + ': ' + card.title;
+        liveStatus.textContent = 'Показано другое послание.';
       }
 
-      /* Toggle hidden P.S. */
       function togglePs() {
         const text = getCurrentPsText();
         if (!text) return;
         const willOpen = msgPs.hidden;
         if (willOpen) {
           msgPs.textContent = '';
-          const lbl = document.createElement('span');
-          lbl.className = 'msg-ps-label';
-          lbl.textContent = 'P.S. ';
-          msgPs.appendChild(lbl);
+          const tag = document.createElement('span');
+          tag.className = 'msg-ps-tag';
+          tag.textContent = 'P.S. ';
+          msgPs.appendChild(tag);
           msgPs.appendChild(document.createTextNode(text));
           msgPs.hidden = false;
           window.requestAnimationFrame(() => msgPs.classList.add('is-open'));
           psBtn.setAttribute('aria-expanded', 'true');
-          readingPane.scrollTop = readingPane.scrollHeight;
+          messageStage.scrollTop = messageStage.scrollHeight;
         } else {
           msgPs.classList.remove('is-open');
           msgPs.hidden = true;
@@ -5145,14 +5243,14 @@ var qrcode = function() {
         }
       }
 
-      /* Ritual 2026 -> 2027 on top index */
-      function runYearRitual() {
+      /* Clicking top 2027 runs subtle 2026 -> 2027 transition */
+      function runYearTransition() {
         yearTimers.forEach((id) => window.clearTimeout(id));
         yearTimers = [];
         const card = CARDS[state.cardIndex];
 
         if (isReducedMotion()) {
-          edgeYear.textContent = '2027';
+          yearBtn.textContent = '2027';
           audio.playResolveChord(card);
           return;
         }
@@ -5166,9 +5264,9 @@ var qrcode = function() {
         ];
         frames.forEach((f, idx) => {
           yearTimers.push(window.setTimeout(() => {
-            edgeYear.textContent = f.txt;
+            yearBtn.textContent = f.txt;
             if (idx === frames.length - 1) {
-              treeCanvas.starFlash = 0.85;
+              spruceCanvas.starFlash = 0.85;
               audio.playResolveChord(card);
             }
           }, f.ms));
@@ -5181,7 +5279,7 @@ var qrcode = function() {
         body.classList.add('mode-card', 'canvas-interactive');
         creatorView.hidden = true;
         cardView.hidden = false;
-        treeCanvas.enabled = true;
+        spruceCanvas.enabled = true;
 
         const personal = readPersonalFromHash();
         if (personal) {
@@ -5201,25 +5299,25 @@ var qrcode = function() {
         }
 
         if (state.to) {
-          igniteTarget.hidden = false;
-          igniteTarget.textContent = '';
-          igniteTarget.appendChild(document.createTextNode('Для: '));
+          igniteFor.hidden = false;
+          igniteFor.textContent = '';
+          igniteFor.appendChild(document.createTextNode('Для '));
           const strong = document.createElement('strong');
           strong.textContent = state.to;
-          igniteTarget.appendChild(strong);
+          igniteFor.appendChild(strong);
         } else {
-          igniteTarget.hidden = true;
-          igniteTarget.textContent = '';
+          igniteFor.hidden = true;
+          igniteFor.textContent = '';
         }
 
         renderCardContent(CARDS[state.cardIndex]);
         resetToPhase0(false);
       }
 
-      /* Canvas click/tap handler (works in Phase 0 to ignite, Phase 1-3 for ornaments & star) */
+      /* Canvas click/tap handler */
       canvasEl.addEventListener('click', (e) => {
         if (state.mode !== 'card') return;
-        const hit = treeCanvas.hitTest(e.clientX, e.clientY);
+        const hit = spruceCanvas.hitTest(e.clientX, e.clientY);
 
         if (state.phase === 0) {
           startScenario();
@@ -5227,24 +5325,23 @@ var qrcode = function() {
         }
 
         if (hit && hit.type === 'star') {
-          treeCanvas.tapStar(hit.x, hit.y);
+          spruceCanvas.tapStar(hit.x, hit.y);
           return;
         }
-        if (hit && hit.type === 'ornament') {
-          treeCanvas.tapOrnament(hit.ornament, hit.x, hit.y);
+        if (hit && hit.type === 'bulb') {
+          spruceCanvas.tapBulb(hit.bulb, hit.x, hit.y);
           return;
         }
 
-        /* Gentle skip if user clicks empty space after 2.5s of Phase 1 */
         if (state.phase === 1 && performance.now() - state.phase1StartedAt >= 2500) {
           beginGlideUp();
         }
       });
 
       igniteBtn.addEventListener('click', startScenario);
+      yearBtn.addEventListener('click', runYearTransition);
 
       document.addEventListener('keydown', (e) => {
-        /* Secret Shift+C shortcut to open creator mode */
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         if (e.shiftKey && (e.key === 'C' || e.key === 'С') && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
           if (state.mode === 'card') {
@@ -5267,7 +5364,6 @@ var qrcode = function() {
       });
 
       psBtn.addEventListener('click', togglePs);
-      yearRitualBtn.addEventListener('click', runYearRitual);
 
       wishOpenBtn.addEventListener('click', () => {
         const willOpen = wishBar.hidden;
@@ -5296,11 +5392,11 @@ var qrcode = function() {
         wishInput.value = '';
         writeSavedWish(word);
 
-        treeCanvas.launchWish(word, rect.left + rect.width / 2, rect.top, () => {
-          const sp = treeCanvas.getStarScreenPos();
-          treeCanvas.tapStar(sp.x, sp.y);
+        spruceCanvas.launchWish(word, rect.left + rect.width / 2, rect.top, () => {
+          const sp = spruceCanvas.getStarScreenPos();
+          spruceCanvas.tapStar(sp.x, sp.y);
           renderSavedWish();
-          readingPane.scrollTop = readingPane.scrollHeight;
+          messageStage.scrollTop = messageStage.scrollHeight;
         });
       });
 
@@ -5310,7 +5406,7 @@ var qrcode = function() {
         updateSoundUI(!nextMuted);
       });
 
-      replayBtn.addEventListener('click', replayFiveSeconds);
+      replayBtn.addEventListener('click', replayScenario);
       nextBtn.addEventListener('click', switchToNextCard);
 
       window.addEventListener('hashchange', () => {
@@ -5329,7 +5425,7 @@ var qrcode = function() {
         body.classList.add('mode-builder');
         cardView.hidden = true;
         creatorView.hidden = false;
-        treeCanvas.enabled = false;
+        spruceCanvas.enabled = false;
 
         if (builderInitialized) return;
         builderInitialized = true;
@@ -5432,7 +5528,7 @@ var qrcode = function() {
           const idx = Math.max(0, Math.min(CARDS.length - 1, parseInt(selectPreset.value, 10) || 0));
           const card = CARDS[idx];
           root.style.setProperty('--accent', card.colors[0]);
-          presetHint.textContent = card.bpm + ' BPM · свет: ' + card.modeLabel + ' · «' + card.paragraphs[0] + '»';
+          presetHint.textContent = card.bpm + ' BPM · «' + card.paragraphs[0] + '»';
 
           const url = buildPersonalUrl();
           previewLink.href = url;
@@ -5462,13 +5558,13 @@ var qrcode = function() {
             audio.stop();
             previewPlaying = false;
             previewSoundBtn.setAttribute('aria-pressed', 'false');
-            previewSoundBtn.textContent = 'послушать';
+            previewSoundBtn.textContent = 'Послушать';
           } else {
             const idx = parseInt(selectPreset.value, 10) || 0;
             audio.start(CARDS[idx]);
             previewPlaying = true;
             previewSoundBtn.setAttribute('aria-pressed', 'true');
-            previewSoundBtn.textContent = 'остановить';
+            previewSoundBtn.textContent = 'Остановить';
           }
         });
 
@@ -5505,12 +5601,12 @@ var qrcode = function() {
           resultBox.hidden = false;
 
           const copied = await copyToClipboard(url);
-          resultStatus.textContent = copied ? 'ссылка скопирована' : 'готовая ссылка (скопируй вручную)';
-          copyLabel.textContent = copied ? 'скопировано' : 'ссылка готова';
+          resultStatus.textContent = copied ? 'Ссылка скопирована' : 'Готовая ссылка (скопируй вручную)';
+          copyLabel.textContent = copied ? 'Скопировано' : 'Ссылка готова';
 
           if (copyTimer) window.clearTimeout(copyTimer);
           copyTimer = window.setTimeout(() => {
-            copyLabel.textContent = 'скопировать ссылку';
+            copyLabel.textContent = 'Скопировать ссылку';
           }, 2600);
         });
 
@@ -5518,7 +5614,7 @@ var qrcode = function() {
           const willShow = qrBox.hidden;
           qrBox.hidden = !willShow;
           toggleQrBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
-          toggleQrLabel.textContent = willShow ? 'скрыть QR' : 'показать QR';
+          toggleQrLabel.textContent = willShow ? 'Скрыть QR' : 'Показать QR';
           if (willShow) {
             renderQr(buildPersonalUrl());
           }
