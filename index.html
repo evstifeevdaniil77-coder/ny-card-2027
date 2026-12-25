@@ -4139,15 +4139,70 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Linocut Spruce Illustration + Auto-Mapped Golden Stars Glow Stage
+       * Linocut Spruce + Silhouette-Fitted Matte Brass Garland + Golden Stars Stage
        * --------------------------------------------------------------- */
       const FALLBACK_CROWN = { rx: 0.4992, ry: 0.0424 };
-      const FALLBACK_BULBS = [
+      const FALLBACK_STARS = [
         [0.5768, 0.8366], [0.7096, 0.7916], [0.2767, 0.7914], [0.6464, 0.7312],
         [0.3938, 0.6162], [0.3699, 0.5878], [0.6753, 0.5288], [0.6256, 0.5162],
         [0.4145, 0.4207], [0.4152, 0.3647], [0.5423, 0.2636]
       ];
+      /* 5 bough-anchored tiers (23 bulbs total) measured directly from tree.webp for file:// fallback */
+      const FALLBACK_GARLAND_TIERS = [
+        { x1: 0.37,   y1: 0.2247, cx: 0.5045, cy: 0.2967, x2: 0.6312, y2: 0.2965, bulbs: 3 },
+        { x1: 0.6625, y1: 0.4062, cx: 0.4758, cy: 0.4128, x2: 0.3,    y2: 0.3241, bulbs: 4 },
+        { x1: 0.275,  y1: 0.4589, cx: 0.5402, cy: 0.5502, x2: 0.79,   y2: 0.5134, bulbs: 5 },
+        { x1: 0.8538, y1: 0.6482, cx: 0.5197, cy: 0.6869, x2: 0.205,  y2: 0.573,  bulbs: 5 },
+        { x1: 0.1725, y1: 0.7035, cx: 0.5362, cy: 0.815,  x2: 0.8788, y2: 0.7848, bulbs: 6 }
+      ];
+      const GARLAND_TIER_SPECS = [
+        { y1: 0.235, y2: 0.275, bulbs: 3, inset: 0.11,  sagK: 0.20  },
+        { y1: 0.385, y2: 0.345, bulbs: 4, inset: 0.105, sagK: 0.19  },
+        { y1: 0.48,  y2: 0.525, bulbs: 5, inset: 0.105, sagK: 0.18  },
+        { y1: 0.64,  y2: 0.595, bulbs: 5, inset: 0.105, sagK: 0.17  },
+        { y1: 0.725, y2: 0.765, bulbs: 6, inset: 0.11,  sagK: 0.145 }
+      ];
+      const WARM_PRINT_BASE = ['#E5C57A', '#F2E6C8', '#DFAB60'];
+      const PRESET_PRINT_ACCENTS = [
+        null,      /* 01: pure antique warm */
+        '#C26B68', /* 02: muted lingonberry */
+        '#94B9C2', /* 03: frosted ice */
+        '#C26B68', /* 04: warm lingonberry */
+        '#88B89C', /* 05: muted sage */
+        '#94B9C2', /* 06: frosted ice */
+        null,      /* 07: pure antique warm */
+        '#C26B68', /* 08: muted lingonberry */
+        '#C26B68', /* 09: warm lingonberry */
+        '#88B89C'  /* 10: muted sage */
+      ];
+      const ACCENT_BULB_SLOTS = new Set([2, 8, 14, 19]);
       const C_MAJOR_CARD = { transpose: 0 };
+
+      function seededRand(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hexToRgbTuple(hex) {
+        const clean = (hex || '#E5C57A').replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return [Number.isNaN(r) ? 229 : r, Number.isNaN(g) ? 197 : g, Number.isNaN(b) ? 122 : b];
+      }
+
+      function quadBezierPt(tier, t) {
+        const inv = 1 - t;
+        return {
+          rx: inv * inv * tier.x1 + 2 * inv * t * tier.cx + t * t * tier.x2,
+          ry: inv * inv * tier.y1 + 2 * inv * t * tier.cy + t * t * tier.y2
+        };
+      }
 
       class PhotoSpruceStage {
         constructor(ambientCanvas, rigEl, photoEl, glowCanvas, eqBars, audioRef, onDockHeight) {
@@ -4171,7 +4226,9 @@ var qrcode = function() {
 
           this.card = CARDS[0];
           this.crown = { rx: FALLBACK_CROWN.rx, ry: FALLBACK_CROWN.ry };
-          this.bulbs = [];
+          this.stars = [];
+          this.garlandTiers = [];
+          this.garlandBulbs = [];
           this.snow = [];
           this.sparks = [];
           this.wishes = [];
@@ -4186,7 +4243,8 @@ var qrcode = function() {
           this.lastEqAt = 0;
           this.rafId = null;
 
-          this.applyBulbCoords(FALLBACK_CROWN, FALLBACK_BULBS, 'fallback');
+          this.applyStarCoords(FALLBACK_CROWN, FALLBACK_STARS, 'fallback');
+          this.applyGarlandTiers(FALLBACK_GARLAND_TIERS, 'fallback');
           this.resize();
           this.seedSnow();
           this.bindPhotoScan();
@@ -4202,19 +4260,107 @@ var qrcode = function() {
           this.startLoop();
         }
 
-        applyBulbCoords(crown, relPairs, sourceLabel) {
+        applyStarCoords(crown, relPairs, sourceLabel) {
           this.crown = { rx: crown.rx, ry: crown.ry };
           const total = Math.max(1, relPairs.length);
-          this.bulbs = relPairs.map((pair, idx) => ({
+          this.stars = relPairs.map((pair, idx) => ({
             rx: pair[0],
             ry: pair[1],
             idx,
-            baseR: 6.4 + (idx % 4) * 1.05,
+            baseR: 5.8 + (idx % 3) * 0.85,
             burst: 0,
-            litAt: 0.42 + (idx / total) * 1.85
+            litAt: 0.75 + (idx / total) * 1.45
           }));
           this.rigEl.dataset.lightsSource = sourceLabel;
-          this.rigEl.dataset.lightsCount = String(this.bulbs.length);
+          this.rigEl.dataset.lightsCount = String(this.stars.length);
+        }
+
+        applyGarlandTiers(tiers, sourceLabel) {
+          const rng = seededRand(20270512);
+          const totalTiers = tiers.length;
+          const allBulbs = [];
+
+          /* Build hand-engraved micro-wobble polyline points and arc-length spaced bulbs per tier */
+          this.garlandTiers = tiers.map((tier, tIdx) => {
+            const segs = 26;
+            const pts = [];
+            let accLen = 0;
+            const cumLens = [0];
+
+            for (let s = 0; s <= segs; s += 1) {
+              const t = s / segs;
+              const base = quadBezierPt(tier, t);
+              const inv = 1 - t;
+              const tx = 2 * inv * (tier.cx - tier.x1) + 2 * t * (tier.x2 - tier.cx);
+              const ty = 2 * inv * (tier.cy - tier.y1) + 2 * t * (tier.y2 - tier.cy);
+              const tLen = Math.hypot(tx, ty) || 1;
+              const nx = -ty / tLen;
+              const ny = tx / tLen;
+              /* Subtle organic hand-drawn line wobble, tapering cleanly to 0 at anchored ends */
+              const edgeFade = Math.sin(t * Math.PI);
+              const wob = (rng() - 0.5) * 0.0022 * edgeFade;
+              const px = base.rx + nx * wob;
+              const py = base.ry + ny * wob;
+              pts.push({ rx: px, ry: py });
+              if (s > 0) {
+                accLen += Math.hypot(px - pts[s - 1].rx, py - pts[s - 1].ry);
+                cumLens.push(accLen);
+              }
+            }
+
+            /* Order strand draw bottom-to-top (tier 4 first -> tier 0 last) over ~0.9s */
+            const revOrder = totalTiers - 1 - tIdx;
+            const drawStart = 0.34 + revOrder * 0.145;
+            const drawDur = 0.32;
+
+            /* Place bulbs uniformly by arc length along strand with gentle seeded jitter */
+            const count = tier.bulbs;
+            for (let b = 0; b < count; b += 1) {
+              const baseFrac = (b + 0.55) / (count + 0.1);
+              const frac = Math.max(0.08, Math.min(0.92, baseFrac + (rng() - 0.5) * 0.045));
+              const targetLen = frac * accLen;
+              let segIdx = 0;
+              while (segIdx < segs - 1 && cumLens[segIdx + 1] < targetLen) segIdx += 1;
+              const segSpan = Math.max(1e-6, cumLens[segIdx + 1] - cumLens[segIdx]);
+              const localU = (targetLen - cumLens[segIdx]) / segSpan;
+              const rx = pts[segIdx].rx + (pts[segIdx + 1].rx - pts[segIdx].rx) * localU;
+              const ry = pts[segIdx].ry + (pts[segIdx + 1].ry - pts[segIdx].ry) * localU;
+
+              allBulbs.push({
+                rx,
+                ry,
+                tierIdx: tIdx,
+                dotR: 2.0 + (b % 3) * 0.25, /* 2.0..2.5px glass droplet */
+                haloBase: 7.4 + (b % 3) * 1.0, /* 7.4..9.4px base halo -> up to ~10.5px peak */
+                burst: 0,
+                baseColorIdx: (tIdx + b) % WARM_PRINT_BASE.length
+              });
+            }
+
+            return { pts, drawStart, drawDur, tierIdx: tIdx };
+          });
+
+          /* Sort bulbs bottom-to-top for natural upward ignition wave */
+          allBulbs.sort((a, b) => b.ry - a.ry);
+          const totalBulbs = Math.max(1, allBulbs.length);
+          this.garlandBulbs = allBulbs.map((b, idx) => ({
+            ...b,
+            idx,
+            litAt: 1.15 + (idx / totalBulbs) * 1.45
+          }));
+
+          this.rigEl.dataset.garlandSource = sourceLabel;
+          this.rigEl.dataset.garlandTiers = String(this.garlandTiers.length);
+          this.rigEl.dataset.garlandBulbs = String(this.garlandBulbs.length);
+        }
+
+        getGarlandBulbHex(bulb) {
+          const cardIdx = CARDS.indexOf(this.card);
+          const accent = PRESET_PRINT_ACCENTS[cardIdx >= 0 ? cardIdx : 0];
+          if (accent && ACCENT_BULB_SLOTS.has(bulb.idx)) {
+            return accent;
+          }
+          return WARM_PRINT_BASE[bulb.baseColorIdx];
         }
 
         bindPhotoScan() {
@@ -4229,7 +4375,7 @@ var qrcode = function() {
           }
         }
 
-        /* One-time offscreen canvas pixel scan for crown star & golden stars on the linocut */
+        /* Single offscreen canvas pixel scan: foliage silhouette bounds (for garland) + painted golden stars */
         scanLightsFromImage(img) {
           try {
             const maxW = 420;
@@ -4244,11 +4390,88 @@ var qrcode = function() {
             ctx.drawImage(img, 0, 0, sw, sh);
             const px = ctx.getImageData(0, 0, sw, sh).data;
 
+            /* --- Part A: Scan real foliage silhouette xLeft(y) / xRight(y) for 5 garland tiers --- */
+            let hasTransparency = false;
+            for (let k = 3; k < px.length; k += 128) {
+              if (px[k] < 240) { hasTransparency = true; break; }
+            }
+            const isFoliage = (idx) => {
+              const a = px[idx + 3];
+              if (hasTransparency) return a > 102;
+              const dr = px[idx] - 14;
+              const dg = px[idx + 1] - 21;
+              const db = px[idx + 2] - 19;
+              return (dr * dr + dg * dg + db * db) > 780;
+            };
+
+            const xLeft = new Float32Array(sh);
+            const xRight = new Float32Array(sh);
+            let validRows = 0;
+            for (let y = 0; y < sh; y += 1) {
+              let lx = -1;
+              let rx = -1;
+              const rowOff = y * sw * 4;
+              for (let x = 0; x < sw; x += 1) {
+                if (isFoliage(rowOff + x * 4)) { lx = x; break; }
+              }
+              for (let x = sw - 1; x >= 0; x -= 1) {
+                if (isFoliage(rowOff + x * 4)) { rx = x; break; }
+              }
+              if (lx >= 0 && rx > lx) {
+                xLeft[y] = lx / sw;
+                xRight[y] = rx / sw;
+                validRows += 1;
+              } else {
+                xLeft[y] = 0.5;
+                xRight[y] = 0.5;
+              }
+            }
+
+            if (validRows > sh * 0.5) {
+              const anchorOnBough = (ry, side, inset) => {
+                const half = Math.max(3, Math.round(sh * 0.022));
+                const yc = Math.max(half, Math.min(sh - 1 - half, Math.round(ry * sh)));
+                let bestY = yc;
+                let bestScore = -1;
+                for (let y = yc - half; y <= yc + half; y += 1) {
+                  const span = xRight[y] - xLeft[y];
+                  const ext = side === 'left' ? (0.5 - xLeft[y]) : (xRight[y] - 0.5);
+                  const score = ext + span * 0.25;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestY = y;
+                  }
+                }
+                const l = xLeft[bestY];
+                const r = xRight[bestY];
+                const span = Math.max(0.05, r - l);
+                const rxInit = side === 'left' ? (l + span * inset) : (r - span * inset);
+                let col = Math.max(1, Math.min(sw - 2, Math.round(rxInit * sw)));
+                const dir = side === 'left' ? 1 : -1;
+                for (let step = 0; step < 16; step += 1) {
+                  if (isFoliage((bestY * sw + col) * 4)) break;
+                  col = Math.max(1, Math.min(sw - 2, col + dir));
+                }
+                return { x: col / sw, y: bestY / sh };
+              };
+
+              const fittedTiers = GARLAND_TIER_SPECS.map((spec, idx) => {
+                const l2r = idx % 2 === 0;
+                const p1 = anchorOnBough(spec.y1, l2r ? 'left' : 'right', spec.inset);
+                const p2 = anchorOnBough(spec.y2, l2r ? 'right' : 'left', spec.inset);
+                const spanX = Math.abs(p2.x - p1.x);
+                const cx = (p1.x + p2.x) * 0.5 + (l2r ? 0.015 : -0.015) * spanX;
+                const cy = Math.min(0.82, (p1.y + p2.y) * 0.5 + spanX * spec.sagK * (sw / sh));
+                return { x1: p1.x, y1: p1.y, cx, cy, x2: p2.x, y2: p2.y, bulbs: spec.bulbs };
+              });
+              this.applyGarlandTiers(fittedTiers, 'pixels');
+            }
+
+            /* --- Part B: Scan crown star & painted golden stars on the linocut --- */
             const isGoldPixel = (r, g, b, a) => (
               a >= 100 && r >= 150 && g >= 115 && r > g + 5 && g > b + 22 && (r - b) >= 45
             );
 
-            /* 1. Find centroid of the top golden star (within top 10% height) */
             let topSumX = 0;
             let topSumY = 0;
             let topW = 0;
@@ -4272,7 +4495,6 @@ var qrcode = function() {
               ? { rx: (topSumX / topW) / sw, ry: (topSumY / topW) / sh }
               : { rx: FALLBACK_CROWN.rx, ry: FALLBACK_CROWN.ry };
 
-            /* 2. Collect local golden clusters below top 10% (distinct from pale cream and pine green) */
             const candidates = [];
             for (let y = topLimit; y < sh - 2; y += 2) {
               for (let x = 2; x < sw - 2; x += 2) {
@@ -4306,7 +4528,6 @@ var qrcode = function() {
             }
             candidates.sort((a, b) => b.score - a.score);
 
-            /* 3. Non-maximum suppression to select painted golden stars & sparkles */
             const minDist = sw * 0.046;
             const picked = [];
             const crownPxX = crownPt.rx * sw;
@@ -4329,9 +4550,9 @@ var qrcode = function() {
             }
 
             if (picked.length >= 6) {
-              picked.sort((a, b) => b.y - a.y); /* bottom to top wave order */
+              picked.sort((a, b) => b.y - a.y);
               const relPairs = picked.map((pt) => [pt.x / sw, pt.y / sh]);
-              this.applyBulbCoords(crownPt, relPairs, 'pixels');
+              this.applyStarCoords(crownPt, relPairs, 'pixels');
             }
           } catch {
             /* Graceful fallback (e.g. file:// CORS restriction), zero console error */
@@ -4340,9 +4561,8 @@ var qrcode = function() {
 
         setCard(card) {
           this.card = card;
-          this.bulbs.forEach((b) => {
-            b.burst = 0;
-          });
+          this.stars.forEach((s) => { s.burst = 0; });
+          this.garlandBulbs.forEach((b) => { b.burst = 0; });
         }
 
         pulseNote() {
@@ -4458,14 +4678,24 @@ var qrcode = function() {
 
           let best = null;
           let bestDist = RADIUS;
-          for (let i = 0; i < this.bulbs.length; i += 1) {
-            const b = this.bulbs[i];
+          for (let i = 0; i < this.garlandBulbs.length; i += 1) {
+            const b = this.garlandBulbs[i];
             const bx = rect.left + b.rx * rect.width;
             const by = rect.top + b.ry * rect.height;
             const d = Math.hypot(clientX - bx, clientY - by);
             if (d <= bestDist) {
               bestDist = d;
               best = { type: 'bulb', bulb: b };
+            }
+          }
+          for (let i = 0; i < this.stars.length; i += 1) {
+            const s = this.stars[i];
+            const sx = rect.left + s.rx * rect.width;
+            const sy = rect.top + s.ry * rect.height;
+            const d = Math.hypot(clientX - sx, clientY - sy);
+            if (d <= bestDist) {
+              bestDist = d;
+              best = { type: 'bulb', bulb: s };
             }
           }
           return best;
@@ -4589,16 +4819,62 @@ var qrcode = function() {
           return Math.min(1, wave + this.notePulse * 0.22 + b.burst * 0.45);
         }
 
-        drawWarmGlow(ctx, x, y, radius, alpha, coreAlpha) {
+        drawTintedGlow(ctx, x, y, radius, alpha, rgb) {
+          const r = rgb[0];
+          const g = rgb[1];
+          const b = rgb[2];
           const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-          grad.addColorStop(0, 'rgba(250, 240, 210, ' + Math.min(0.56, coreAlpha).toFixed(3) + ')');
-          grad.addColorStop(0.24, 'rgba(242, 216, 146, ' + Math.min(0.34, alpha * 0.68).toFixed(3) + ')');
-          grad.addColorStop(0.58, 'rgba(242, 216, 146, ' + Math.min(0.11, alpha * 0.22).toFixed(3) + ')');
-          grad.addColorStop(1, 'rgba(242, 216, 146, 0)');
+          grad.addColorStop(0, 'rgba(255, 240, 198, ' + Math.min(0.66, alpha * 1.35).toFixed(3) + ')');
+          grad.addColorStop(0.3, 'rgba(' + r + ',' + g + ',' + b + ',' + Math.min(0.48, alpha * 0.88).toFixed(3) + ')');
+          grad.addColorStop(0.65, 'rgba(' + r + ',' + g + ',' + b + ',' + Math.min(0.18, alpha * 0.3).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fill();
+        }
+
+        drawGarlandStrand(ctx, tier, progress, wireAlpha, lineWidth) {
+          if (progress <= 0 || tier.pts.length < 2) return;
+          const pts = tier.pts;
+          const totalSegs = pts.length - 1;
+          const exactSeg = progress * totalSegs;
+          const fullSegs = Math.floor(exactSeg);
+          const partial = exactSeg - fullSegs;
+
+          const tracePath = () => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0].rx * this.rigW, pts[0].ry * this.rigH);
+            for (let i = 1; i <= fullSegs; i += 1) {
+              ctx.lineTo(pts[i].rx * this.rigW, pts[i].ry * this.rigH);
+            }
+            if (fullSegs < totalSegs && partial > 0) {
+              const pA = pts[fullSegs];
+              const pB = pts[fullSegs + 1];
+              ctx.lineTo(
+                (pA.rx + (pB.rx - pA.rx) * partial) * this.rigW,
+                (pA.ry + (pB.ry - pA.ry) * partial) * this.rigH
+              );
+            }
+          };
+
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          /* Subtle dark engraved backing stroke so brass wire reads clearly over cream snow */
+          if (wireAlpha > 0.22) {
+            ctx.strokeStyle = 'rgba(14, 21, 19, ' + (wireAlpha * 0.85).toFixed(3) + ')';
+            ctx.lineWidth = lineWidth + 1.1;
+            tracePath();
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = 'rgba(214, 180, 108, ' + wireAlpha.toFixed(3) + ')';
+          ctx.lineWidth = lineWidth;
+          tracePath();
+          ctx.stroke();
+          ctx.restore();
         }
 
         draw(now) {
@@ -4658,7 +4934,7 @@ var qrcode = function() {
             }
           }
 
-          /* 2. Mapped warm fairy-light glows + crown breath + sparks strictly synced on rig canvas */
+          /* 2. Silhouette-fitted matte brass garland + 23 warm bulbs + golden stars + crown */
           const gCtx = this.gCtx;
           gCtx.clearRect(0, 0, this.rigW, this.rigH);
 
@@ -4666,48 +4942,117 @@ var qrcode = function() {
           const cx = this.crown.rx * this.rigW;
           const cy = this.crown.ry * this.rigH;
           const sizeK = this.rigH / 430;
+          const wireWidth = 1.15 * Math.max(0.84, sizeK);
+          const goldRgb = [242, 216, 146];
 
-          gCtx.save();
-          gCtx.globalCompositeOperation = 'lighter';
-
-          if (this.phase === 0) {
-            /* Phase 0: barely breathing warm tip light on quiet silhouette */
-            const breath = this.reducedMotion ? 0.3 : (0.2 + 0.12 * Math.sin(sec * 1.7));
-            this.drawWarmGlow(gCtx, cx, cy, 12 * sizeK, breath, breath * 1.15);
-          } else {
-            /* Restrained matte warm brass light strictly over painted golden stars (#F2D892, r=6..11px, a=0.10..0.48) */
-            for (let i = 0; i < this.bulbs.length; i += 1) {
-              const b = this.bulbs[i];
-              b.burst = Math.max(0, b.burst - 0.048);
-
-              let reveal = 1.0;
-              if (this.phase === 1 && !this.reducedMotion) {
-                if (elapsed1 < b.litAt) continue;
-                reveal = Math.min(1, (elapsed1 - b.litAt) / 0.38);
+          /* 2a. Matte antique-brass wire strands (Phase 0: subtle 0.18; Phase 1: draw bottom-to-top ~0.9s; Phase 2-3: 0.48) */
+          for (let t = 0; t < this.garlandTiers.length; t += 1) {
+            const tier = this.garlandTiers[t];
+            if (this.phase === 0) {
+              this.drawGarlandStrand(gCtx, tier, 1, 0.18, wireWidth);
+            } else if (this.phase === 1 && !this.reducedMotion) {
+              const p = Math.max(0, Math.min(1, (elapsed1 - tier.drawStart) / tier.drawDur));
+              /* Subtle base strand remains dimly visible while active brass strand traces along curve */
+              this.drawGarlandStrand(gCtx, tier, 1, 0.14, wireWidth);
+              if (p > 0) {
+                this.drawGarlandStrand(gCtx, tier, p, 0.48, wireWidth);
               }
-
-              const wave = this.bulbWave(b, sec);
-              const alpha = (0.1 + 0.34 * wave + b.burst * 0.24) * reveal;
-              const radius = Math.min(11, Math.max(6, b.baseR + wave * 2.1 + b.burst * 3.0)) * sizeK;
-              const bx = b.rx * this.rigW;
-              const by = b.ry * this.rigH;
-
-              this.drawWarmGlow(gCtx, bx, by, radius, alpha, alpha * 1.15);
-            }
-
-            /* Crown golden star at the top (radius 12..16px scaled cleanly) */
-            const crownReveal = (this.phase === 1 && !this.reducedMotion)
-              ? Math.max(0, Math.min(1, (elapsed1 - 2.15) / 0.4))
-              : 1.0;
-            if (crownReveal > 0) {
-              const cb = this.reducedMotion ? 0.34 : (0.26 + 0.14 * Math.sin(sec * 1.85) + this.notePulse * 0.1);
-              const cAlpha = Math.min(0.48, cb + this.crownFlash * 0.26) * crownReveal;
-              const cRad = Math.min(16, Math.max(12, 12 + (cb - 0.2) * 8 + this.crownFlash * 4.0)) * sizeK;
-              this.drawWarmGlow(gCtx, cx, cy, cRad, cAlpha, cAlpha * 1.18);
+            } else {
+              this.drawGarlandStrand(gCtx, tier, 1, 0.48, wireWidth);
             }
           }
 
-          gCtx.restore();
+          /* 2b. Warm glass droplet bulbs & optical halos */
+          if (this.phase === 0) {
+            /* Phase 0: bulbs OFF, only barely breathing warm crown tip */
+            gCtx.save();
+            gCtx.globalCompositeOperation = 'lighter';
+            const breath = this.reducedMotion ? 0.28 : (0.18 + 0.12 * Math.sin(sec * 1.7));
+            this.drawTintedGlow(gCtx, cx, cy, 12 * sizeK, breath, goldRgb);
+            gCtx.restore();
+          } else {
+            /* Gentle complementary shimmer on painted golden stars */
+            gCtx.save();
+            gCtx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < this.stars.length; i += 1) {
+              const s = this.stars[i];
+              s.burst = Math.max(0, s.burst - 0.048);
+              let reveal = 1.0;
+              if (this.phase === 1 && !this.reducedMotion) {
+                if (elapsed1 < s.litAt) continue;
+                reveal = Math.min(1, (elapsed1 - s.litAt) / 0.4);
+              }
+              const wave = this.bulbWave(s, sec);
+              const alpha = (0.08 + 0.2 * wave + s.burst * 0.26) * reveal;
+              const radius = Math.min(10, Math.max(5.5, s.baseR + wave * 1.6 + s.burst * 2.8)) * sizeK;
+              this.drawTintedGlow(gCtx, s.rx * this.rigW, s.ry * this.rigH, radius, alpha, goldRgb);
+            }
+
+            /* 23 Garland bulbs: soft halo + matte glass droplet core */
+            for (let i = 0; i < this.garlandBulbs.length; i += 1) {
+              const b = this.garlandBulbs[i];
+              b.burst = Math.max(0, b.burst - 0.048);
+              let reveal = 1.0;
+              if (this.phase === 1 && !this.reducedMotion) {
+                if (elapsed1 < b.litAt) continue;
+                reveal = Math.min(1, (elapsed1 - b.litAt) / 0.34);
+              }
+              const wave = this.bulbWave(b, sec);
+              const rgb = hexToRgbTuple(this.getGarlandBulbHex(b));
+              const bx = b.rx * this.rigW;
+              const by = b.ry * this.rigH;
+              const haloAlpha = (0.18 + 0.28 * wave + b.burst * 0.26) * reveal;
+              const haloR = Math.min(10.5, Math.max(6, b.haloBase + wave * 1.8 + b.burst * 3.0)) * sizeK;
+              this.drawTintedGlow(gCtx, bx, by, haloR, haloAlpha, rgb);
+            }
+
+            /* Crown golden star at top (radius 12..16px) */
+            const crownReveal = (this.phase === 1 && !this.reducedMotion)
+              ? Math.max(0, Math.min(1, (elapsed1 - 2.3) / 0.4))
+              : 1.0;
+            if (crownReveal > 0) {
+              const cb = this.reducedMotion ? 0.32 : (0.24 + 0.14 * Math.sin(sec * 1.85) + this.notePulse * 0.1);
+              const cAlpha = Math.min(0.48, cb + this.crownFlash * 0.26) * crownReveal;
+              const cRad = Math.min(16, Math.max(12, 12 + (cb - 0.2) * 8 + this.crownFlash * 4.0)) * sizeK;
+              this.drawTintedGlow(gCtx, cx, cy, cRad, cAlpha, goldRgb);
+            }
+            gCtx.restore();
+
+            /* Crisp matte glass droplet cores on top of wire (radius 1.7..2.5px, engraved dark rim + core #F7E8C4) */
+            for (let i = 0; i < this.garlandBulbs.length; i += 1) {
+              const b = this.garlandBulbs[i];
+              let reveal = 1.0;
+              if (this.phase === 1 && !this.reducedMotion) {
+                if (elapsed1 < b.litAt) continue;
+                reveal = Math.min(1, (elapsed1 - b.litAt) / 0.34);
+              }
+              const wave = this.bulbWave(b, sec);
+              const bx = b.rx * this.rigW;
+              const by = b.ry * this.rigH;
+              const dotR = b.dotR * Math.max(0.84, sizeK);
+              const hex = this.getGarlandBulbHex(b);
+              const rgb = hexToRgbTuple(hex);
+
+              gCtx.save();
+              gCtx.globalAlpha = 0.5 * reveal;
+              gCtx.fillStyle = '#0E1513';
+              gCtx.beginPath();
+              gCtx.arc(bx, by, dotR + 0.9, 0, Math.PI * 2);
+              gCtx.fill();
+
+              gCtx.globalAlpha = (0.78 + 0.22 * wave) * reveal;
+              gCtx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+              gCtx.beginPath();
+              gCtx.arc(bx, by, dotR, 0, Math.PI * 2);
+              gCtx.fill();
+
+              gCtx.fillStyle = '#F7E8C4';
+              gCtx.beginPath();
+              gCtx.arc(bx, by - dotR * 0.12, dotR * 0.56, 0, Math.PI * 2);
+              gCtx.fill();
+              gCtx.restore();
+            }
+          }
 
           /* Subtle brass sparks & crown firework strokes */
           for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
