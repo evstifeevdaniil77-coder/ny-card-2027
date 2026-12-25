@@ -102,8 +102,8 @@
       background-repeat: repeat;
     }
 
-    /* Single high-DPI Canvas (soft snow + gouache northern spruce + baubles + 24 bulbs + sparks + wish) */
-    #stage-canvas {
+    /* Ambient high-DPI Canvas behind spruce (quiet winter snow & flying wish letters) */
+    #ambient-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -112,13 +112,64 @@
       pointer-events: none;
     }
 
-    body.mode-card #stage-canvas {
+    /* Unified Spruce Photo + Mapped Fairy-Light Glow Canvas Rig (moves & scales strictly as one unit) */
+    .spruce-rig {
+      position: fixed;
+      left: 50%;
+      top: 0;
+      z-index: 3;
+      height: var(--rig-h, clamp(280px, min(55dvh, 72vw), 430px));
+      aspect-ratio: 800 / 1135;
+      transform-origin: 50% 0%;
+      transform: translate3d(-50%, var(--rig-y, 120px), 0) scale(var(--rig-scale, 1));
+      transition: transform 900ms var(--ease-out-expo);
       pointer-events: auto;
-      cursor: default;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
     }
 
-    body.mode-card.canvas-interactive #stage-canvas {
-      cursor: pointer;
+    .spruce-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 1.5%;
+      width: 44%;
+      height: 4.5%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(4, 9, 7, 0.9) 0%, rgba(4, 9, 7, 0) 72%);
+      opacity: 0.14;
+      pointer-events: none;
+      transition: opacity 900ms ease;
+    }
+
+    .spruce-rig.is-lit .spruce-shadow {
+      opacity: 0.26;
+    }
+
+    .spruce-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.42;
+      transition: opacity 1100ms ease-out;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .spruce-rig.is-lit .spruce-photo {
+      opacity: 1;
+    }
+
+    .spruce-glow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
 
     /* Main 100dvh Card Shell */
@@ -804,8 +855,17 @@
       .msg-ps,
       .message-stage,
       .card-footer,
-      .sound-bar {
-        transition: opacity 200ms ease !important;
+      .sound-bar,
+      .spruce-rig,
+      .spruce-photo,
+      .spruce-shadow {
+        transition: none !important;
+      }
+
+      .ignite-prompt,
+      .msg-ps,
+      .message-stage,
+      .card-footer {
         transform: none !important;
       }
     }
@@ -813,7 +873,12 @@
 </head>
 <body class="mode-card">
   <div class="paper-grain" aria-hidden="true"></div>
-  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="spruce-rig" id="spruce-rig">
+    <div class="spruce-shadow" aria-hidden="true"></div>
+    <img class="spruce-photo" id="spruce-photo" src="tree.webp" width="800" height="1135" alt="Новогодняя ель с тёплой гирляндой" decoding="async">
+    <canvas class="spruce-glow-canvas" id="spruce-glow-canvas" aria-hidden="true"></canvas>
+  </div>
   <div class="sr-only" id="live-status" aria-live="polite"></div>
 
   <!-- Recipient Card View (100dvh, strictly 2 fonts & 3 font sizes) -->
@@ -830,7 +895,7 @@
       <button type="button" class="action-btn action-btn--ignite" id="ignite-btn">Зажечь открытку</button>
     </div>
 
-    <!-- Reserved height for docked gouache spruce -->
+    <!-- Reserved height for docked spruce photo -->
     <div class="tree-spacer" aria-hidden="true"></div>
 
     <!-- Phase 3: Centered column (max-width 500px), left-aligned warm text -->
@@ -4095,45 +4160,27 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Book-Gouache Northern Spruce Illustration (Pre-rendered Offscreen HiDPI Sprite + Live Lights)
-       * Logical canvas space: 340 x 420 px
+       * Cut-Out Spruce Photo + Auto-Mapped Real Fairy-Light Glow Stage
        * --------------------------------------------------------------- */
-      function createRng(seed) {
-        let s = seed >>> 0;
-        return function () {
-          s = (s + 0x6D2B79F5) >>> 0;
-          let t = Math.imul(s ^ (s >>> 15), 1 | s);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      function easeOutExpo(t) {
-        if (t <= 0) return 0;
-        if (t >= 1) return 1;
-        return 1 - Math.pow(2, -10 * t);
-      }
-
-      function hexToRgb(hex) {
-        const clean = (hex || '#DFBE74').replace('#', '');
-        const r = parseInt(clean.slice(0, 2), 16);
-        const g = parseInt(clean.slice(2, 4), 16);
-        const b = parseInt(clean.slice(4, 6), 16);
-        return { r: Number.isNaN(r) ? 223 : r, g: Number.isNaN(g) ? 190 : g, b: Number.isNaN(b) ? 116 : b };
-      }
-
-      const EXTRA_BULB_COLORS = ['#F2C97D', '#DE8773', '#9EC6D1', '#F6EAD0', '#E89B65', '#86C4A8'];
-      const BAUBLE_SHADES = [
-        { base: '#D9B463', dark: '#7C6126', rim: '#F7E7BA' }, /* old gold */
-        { base: '#9C3D3E', dark: '#4B191B', rim: '#DF9B9C' }, /* dark cherry */
-        { base: '#6E94A0', dark: '#314952', rim: '#C2DCE4' }, /* smoky blue */
-        { base: '#ECE3CF', dark: '#8C8472', rim: '#FBF7EE' }  /* warm pearl */
+      const FALLBACK_CROWN = { rx: 0.5, ry: 0.0617 };
+      const FALLBACK_BULBS = [
+        [0.3775, 0.807], [0.6025, 0.7841], [0.295, 0.77], [0.705, 0.7612],
+        [0.23, 0.7454], [0.7875, 0.7066], [0.2375, 0.6537], [0.5075, 0.6115],
+        [0.655, 0.6097], [0.4175, 0.5903], [0.34, 0.5709], [0.7475, 0.5639],
+        [0.285, 0.5551], [0.7275, 0.5128], [0.45, 0.4617], [0.3225, 0.4529],
+        [0.6975, 0.4405], [0.535, 0.4388], [0.515, 0.3648], [0.6025, 0.363],
+        [0.3925, 0.3154], [0.4675, 0.252], [0.5375, 0.2079], [0.5225, 0.1339]
       ];
+      const C_MAJOR_CARD = { transpose: 0 };
 
-      class GouacheSpruceCanvas {
-        constructor(canvas, eqBars, audioRef, onDockHeight) {
-          this.canvas = canvas;
-          this.ctx = canvas.getContext('2d');
+      class PhotoSpruceStage {
+        constructor(ambientCanvas, rigEl, photoEl, glowCanvas, eqBars, audioRef, onDockHeight) {
+          this.ambientCanvas = ambientCanvas;
+          this.aCtx = ambientCanvas.getContext('2d');
+          this.rigEl = rigEl;
+          this.photoEl = photoEl;
+          this.glowCanvas = glowCanvas;
+          this.gCtx = glowCanvas.getContext('2d');
           this.eqBars = eqBars;
           this.audio = audioRef;
           this.onDockHeight = onDockHeight;
@@ -4141,34 +4188,32 @@ var qrcode = function() {
           this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           this.enabled = true;
 
-          this.logicalW = 340;
-          this.logicalH = 420;
-          this.sprite = null;
-
           this.phase = 0; /* 0: wait, 1: 5s center, 2: glide up, 3: docked */
           this.phaseStart = performance.now();
-          this.glideStart = 0;
-          this.glideDuration = 900;
           this.notePulse = 0;
-          this.starFlash = 0;
+          this.crownFlash = 0;
 
           this.card = CARDS[0];
+          this.crown = { rx: FALLBACK_CROWN.rx, ry: FALLBACK_CROWN.ry };
           this.bulbs = [];
-          this.baubles = [];
           this.snow = [];
           this.sparks = [];
           this.wishes = [];
 
-          this.curX = 0;
-          this.curY = 0;
-          this.curScale = 1;
-          this.baseH = 360;
+          this.w = window.innerWidth;
+          this.h = window.innerHeight;
+          this.rigW = 280;
+          this.rigH = 397;
+          this.centerY = 120;
+          this.dockTop = 64;
+          this.dockScale = 0.56;
           this.lastEqAt = 0;
           this.rafId = null;
 
-          this.buildOffscreenSpruce();
+          this.applyBulbCoords(FALLBACK_CROWN, FALLBACK_BULBS, 'fallback');
           this.resize();
           this.seedSnow();
+          this.bindPhotoScan();
 
           window.addEventListener('resize', () => this.resize());
           const rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -4181,269 +4226,137 @@ var qrcode = function() {
           this.startLoop();
         }
 
-        /* Pre-render lush 9-tier northern spruce with ~650 fine needle strokes, snow dusting, garlands & 12 glass baubles */
-        buildOffscreenSpruce() {
-          const W = this.logicalW;
-          const H = this.logicalH;
-          const dpr = 2;
-          const off = document.createElement('canvas');
-          off.width = W * dpr;
-          off.height = H * dpr;
-          const ctx = off.getContext('2d');
-          ctx.scale(dpr, dpr);
+        applyBulbCoords(crown, relPairs, sourceLabel) {
+          this.crown = { rx: crown.rx, ry: crown.ry };
+          const total = Math.max(1, relPairs.length);
+          this.bulbs = relPairs.map((pair, idx) => ({
+            rx: pair[0],
+            ry: pair[1],
+            idx,
+            baseR: 6.4 + (idx % 4) * 1.05,
+            burst: 0,
+            litAt: 0.42 + (idx / total) * 1.85
+          }));
+          this.rigEl.dataset.lightsSource = sourceLabel;
+          this.rigEl.dataset.lightsCount = String(this.bulbs.length);
+        }
 
-          const rng = createRng(20270101);
-          const cx = W * 0.5;
-
-          /* 1. Soft floor shadow & subtle muted snowdrift */
-          const shGrad = ctx.createRadialGradient(cx, 396, 8, cx, 396, 118);
-          shGrad.addColorStop(0, 'rgba(4, 9, 7, 0.62)');
-          shGrad.addColorStop(1, 'rgba(4, 9, 7, 0)');
-          ctx.save();
-          ctx.translate(cx, 396);
-          ctx.scale(1, 0.16);
-          ctx.fillStyle = shGrad;
-          ctx.beginPath();
-          ctx.arc(0, 0, 118, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.fillStyle = 'rgba(220, 228, 224, 0.14)';
-          ctx.beginPath();
-          ctx.moveTo(cx - 108, 398);
-          ctx.bezierCurveTo(cx - 64, 384, cx - 22, 386, cx + 6, 389);
-          ctx.bezierCurveTo(cx + 42, 384, cx + 82, 390, cx + 112, 399);
-          ctx.bezierCurveTo(cx + 56, 408, cx - 54, 407, cx - 108, 398);
-          ctx.closePath();
-          ctx.fill();
-
-          /* 2. Textured tapered wooden trunk (#2A2019 with vertical bark facets) */
-          ctx.fillStyle = '#2A2019';
-          ctx.beginPath();
-          ctx.moveTo(cx - 8, 326);
-          ctx.lineTo(cx + 8, 326);
-          ctx.quadraticCurveTo(cx + 12, 368, cx + 16, 393);
-          ctx.quadraticCurveTo(cx, 398, cx - 15, 393);
-          ctx.quadraticCurveTo(cx - 11, 368, cx - 8, 326);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = 'rgba(116, 94, 72, 0.34)';
-          ctx.lineWidth = 1.2;
-          [-5, -1, 4, 8].forEach((ox) => {
-            ctx.beginPath();
-            ctx.moveTo(cx + ox * 0.6, 336);
-            ctx.lineTo(cx + ox * 1.05, 390);
-            ctx.stroke();
-          });
-
-          /* 3. Dense organic slightly asymmetric back silhouette (#0A1D15, no hollow gaps) */
-          ctx.fillStyle = '#0A1D15';
-          ctx.beginPath();
-          ctx.moveTo(cx, 38);
-          const rightContour = [
-            [24, 76], [42, 108], [32, 114], [64, 152], [50, 160],
-            [86, 200], [70, 210], [108, 254], [90, 266], [126, 314],
-            [108, 326], [136, 360]
-          ];
-          const leftContour = [
-            [-138, 358], [-106, 324], [-128, 310], [-88, 264], [-110, 250],
-            [-68, 208], [-88, 196], [-48, 158], [-62, 148], [-30, 112],
-            [-40, 104], [-22, 74]
-          ];
-          rightContour.forEach(([dx, y]) => ctx.lineTo(cx + dx, y));
-          ctx.quadraticCurveTo(cx + 68, 376, cx + 2, 370);
-          ctx.quadraticCurveTo(cx - 66, 378, cx - 138, 358);
-          leftContour.forEach(([dx, y]) => ctx.lineTo(cx + dx, y));
-          ctx.closePath();
-          ctx.fill();
-
-          /* 4. 9 Lush bough tiers + ~650 fine fanned needle strokes in 3 base depth tones */
-          const tierCount = 9;
-          const boughSegments = [];
-
-          for (let t = tierCount - 1; t >= 0; t -= 1) {
-            const p = t / (tierCount - 1); /* 0 top .. 1 bottom */
-            const yRoot = 54 + p * 276;
-            const maxSpan = 26 + Math.pow(p, 0.92) * 116;
-            const droopBase = 10 + p * 26;
-            const branchesInTier = 3 + Math.round(p * 4);
-
-            for (let b = 0; b < branchesInTier; b += 1) {
-              const u = branchesInTier > 1 ? (b / (branchesInTier - 1)) * 2 - 1 : 0; /* -1..1 */
-              const asym = (rng() - 0.5) * 14;
-              const span = maxSpan * (0.58 + 0.42 * Math.abs(u)) + asym * 0.45;
-              const xEnd = cx + u * span + asym * 0.35;
-              const yEnd = yRoot + droopBase * (0.55 + 0.55 * Math.abs(u)) + (rng() - 0.5) * 8;
-              const xCtrl = cx + u * span * 0.52;
-              const yCtrl = yRoot + droopBase * (0.72 + 0.35 * Math.abs(u));
-
-              /* Soft bough mass in #112C20 */
-              ctx.strokeStyle = '#112C20';
-              ctx.lineWidth = 6.5 + p * 7;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(cx + u * 6, yRoot);
-              ctx.quadraticCurveTo(xCtrl, yCtrl, xEnd, yEnd - 2);
-              ctx.stroke();
-
-              /* Mid spruce foliage stroke (#1B4935) */
-              ctx.strokeStyle = '#1B4935';
-              ctx.lineWidth = 3.8 + p * 4.2;
-              ctx.beginPath();
-              ctx.moveTo(cx + u * 8, yRoot - 1);
-              ctx.quadraticCurveTo(xCtrl, yCtrl - 2, xEnd, yEnd - 3.5);
-              ctx.stroke();
-
-              boughSegments.push({ x0: cx + u * 6, y0: yRoot, xc: xCtrl, yc: yCtrl, x1: xEnd, y1: yEnd - 3, p, u });
-            }
+        bindPhotoScan() {
+          const runScan = () => {
+            if (!this.photoEl.naturalWidth || !this.photoEl.naturalHeight) return;
+            this.scanLightsFromImage(this.photoEl);
+          };
+          if (this.photoEl.complete && this.photoEl.naturalWidth > 0) {
+            runScan();
+          } else {
+            this.photoEl.addEventListener('load', runScan, { once: true });
           }
+        }
 
-          /* Fan fine needle strokes along every bough in 3 tones (#112C20, #1B4935, #2F6C4E) */
-          ctx.lineCap = 'round';
-          boughSegments.forEach((seg) => {
-            const steps = 6 + Math.floor(seg.p * 7);
-            for (let s = 1; s <= steps; s += 1) {
-              const tt = s / steps;
-              const inv = 1 - tt;
-              const bx = inv * inv * seg.x0 + 2 * inv * tt * seg.xc + tt * tt * seg.x1;
-              const by = inv * inv * seg.y0 + 2 * inv * tt * seg.yc + tt * tt * seg.y1;
-              const tx = 2 * inv * (seg.xc - seg.x0) + 2 * tt * (seg.x1 - seg.xc);
-              const ty = 2 * inv * (seg.yc - seg.y0) + 2 * tt * (seg.y1 - seg.yc);
-              const baseAng = Math.atan2(ty, tx);
+        /* One-time offscreen canvas pixel scan for crown apex & 18..26 real warm fairy-light bulbs */
+        scanLightsFromImage(img) {
+          try {
+            const maxW = 420;
+            const scale = Math.min(1, maxW / img.naturalWidth);
+            const sw = Math.max(1, Math.round(img.naturalWidth * scale));
+            const sh = Math.max(1, Math.round(img.naturalHeight * scale));
 
-              for (let fan = -1; fan <= 1; fan += 1) {
-                const ang = baseAng + fan * (0.42 + rng() * 0.25) + (rng() - 0.5) * 0.16;
-                const len = (5.5 + seg.p * 6.5) * (0.65 + rng() * 0.55);
-                const rTone = rng();
-                ctx.strokeStyle = rTone < 0.25 ? '#112C20' : (rTone < 0.68 ? '#1B4935' : '#2F6C4E');
-                ctx.lineWidth = rTone > 0.68 ? 1.05 : 1.35;
-                ctx.beginPath();
-                ctx.moveTo(bx, by);
-                ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len);
-                ctx.stroke();
+            const off = document.createElement('canvas');
+            off.width = sw;
+            off.height = sh;
+            const ctx = off.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, sw, sh);
+            const px = ctx.getImageData(0, 0, sw, sh).data;
+
+            /* 1. Find top-most opaque tip (apex of spruce) */
+            let apexY = sh;
+            let apexXSum = 0;
+            let apexCount = 0;
+            for (let y = 0; y < sh; y += 1) {
+              for (let x = 0; x < sw; x += 1) {
+                const a = px[(y * sw + x) * 4 + 3];
+                if (a > 120) {
+                  if (y < apexY) {
+                    apexY = y;
+                    apexXSum = x;
+                    apexCount = 1;
+                  } else if (y <= apexY + 5) {
+                    apexXSum += x;
+                    apexCount += 1;
+                  }
+                }
+              }
+              if (apexCount > 0 && y > apexY + 5) break;
+            }
+            const topTipX = apexCount > 0 ? apexXSum / apexCount : sw * 0.5;
+            const topTipY = apexCount > 0 ? apexY : sh * 0.03;
+
+            /* 2. Collect bright warm fairy-light candidates (R > G > B) */
+            const candidates = [];
+            for (let y = 2; y < sh - 2; y += 1) {
+              for (let x = 2; x < sw - 2; x += 1) {
+                const i = (y * sw + x) * 4;
+                const r = px[i];
+                const g = px[i + 1];
+                const b = px[i + 2];
+                const a = px[i + 3];
+                if (a < 110) continue;
+                if (r >= 200 && g >= 125 && r > g + 8 && g > b + 12 && (r - b) >= 45) {
+                  const score = (r * 1.15 + g * 0.85 - b * 0.9) + (r - b) * 0.5;
+                  candidates.push({ x, y, score });
+                }
+              }
+            }
+            candidates.sort((a, b) => b.score - a.score);
+
+            /* 3. Find bright warm light near the top apex */
+            let crownPt = null;
+            for (let i = 0; i < candidates.length; i += 1) {
+              const c = candidates[i];
+              if (c.y < sh * 0.12 && Math.abs(c.x - topTipX) < sw * 0.08) {
+                crownPt = { rx: c.x / sw, ry: c.y / sh };
+                break;
+              }
+            }
+            if (!crownPt) {
+              crownPt = { rx: topTipX / sw, ry: Math.min(0.12, topTipY / sh + 0.03) };
+            }
+
+            /* 4. Non-maximum suppression to select 18..24 well-spaced real fairy lights */
+            const minDist = sw * 0.058;
+            const picked = [];
+            const crownPxX = crownPt.rx * sw;
+            const crownPxY = crownPt.ry * sh;
+
+            for (let i = 0; i < candidates.length; i += 1) {
+              const c = candidates[i];
+              if (Math.hypot(c.x - crownPxX, c.y - crownPxY) < minDist * 0.85) continue;
+              let tooClose = false;
+              for (let j = 0; j < picked.length; j += 1) {
+                if (Math.hypot(c.x - picked[j].x, c.y - picked[j].y) < minDist) {
+                  tooClose = true;
+                  break;
+                }
+              }
+              if (!tooClose) {
+                picked.push(c);
+                if (picked.length >= 24) break;
               }
             }
 
-            /* 5. Delicate snow dusting on upper edge of outer boughs */
-            if (Math.abs(seg.u) > 0.35 && rng() < 0.62) {
-              const snowAlpha = 0.22 + rng() * 0.2;
-              ctx.strokeStyle = 'rgba(229, 234, 230, ' + snowAlpha.toFixed(2) + ')';
-              ctx.lineWidth = 1.6 + seg.p * 1.1;
-              ctx.beginPath();
-              ctx.moveTo(seg.x0 * 0.35 + seg.x1 * 0.65, seg.y0 * 0.35 + seg.y1 * 0.65 - 3.5);
-              ctx.quadraticCurveTo(
-                seg.xc * 0.4 + seg.x1 * 0.6,
-                seg.yc * 0.4 + seg.y1 * 0.6 - 5,
-                seg.x1 - Math.sign(seg.u) * 2,
-                seg.y1 - 3
-              );
-              ctx.stroke();
+            if (picked.length >= 14) {
+              picked.sort((a, b) => b.y - a.y); /* bottom to top wave order */
+              const relPairs = picked.map((pt) => [pt.x / sw, pt.y / sh]);
+              this.applyBulbCoords(crownPt, relPairs, 'pixels');
             }
-          });
-
-          /* 6. 4 Thin sagging brass garland threads across tiers */
-          const garlands = [
-            { x1: cx - 34, y1: 112, x2: cx + 46, y2: 132, sag: 18, bulbs: 5 },
-            { x1: cx + 64, y1: 174, x2: cx - 72, y2: 202, sag: 24, bulbs: 6 },
-            { x1: cx - 88, y1: 244, x2: cx + 96, y2: 274, sag: 28, bulbs: 6 },
-            { x1: cx + 108, y1: 312, x2: cx - 114, y2: 344, sag: 30, bulbs: 7 }
-          ];
-
-          ctx.strokeStyle = 'rgba(218, 185, 114, 0.42)';
-          ctx.lineWidth = 0.9;
-          garlands.forEach((g) => {
-            const gcx = (g.x1 + g.x2) * 0.5;
-            const gcy = (g.y1 + g.y2) * 0.5 + g.sag;
-            ctx.beginPath();
-            ctx.moveTo(g.x1, g.y1);
-            ctx.quadraticCurveTo(gcx, gcy, g.x2, g.y2);
-            ctx.stroke();
-          });
-
-          /* 7. 12 Matte glass baubles with needle shadow, 3D sphere gradient, tiny specular gleam & brass cap */
-          const baubleSpecs = [
-            { x: cx - 18, y: 126, r: 4.8, s: 0 },
-            { x: cx + 26, y: 146, r: 5.0, s: 1 },
-            { x: cx - 44, y: 184, r: 5.4, s: 2 },
-            { x: cx + 8,  y: 196, r: 5.6, s: 3 },
-            { x: cx + 52, y: 214, r: 5.4, s: 0 },
-            { x: cx - 26, y: 238, r: 5.8, s: 1 },
-            { x: cx - 74, y: 264, r: 6.0, s: 3 },
-            { x: cx + 32, y: 268, r: 6.2, s: 2 },
-            { x: cx + 82, y: 292, r: 6.0, s: 1 },
-            { x: cx - 48, y: 318, r: 6.5, s: 0 },
-            { x: cx + 14, y: 326, r: 6.6, s: 3 },
-            { x: cx + 68, y: 342, r: 6.4, s: 2 }
-          ];
-
-          this.baubles = baubleSpecs;
-          baubleSpecs.forEach((bb) => {
-            const sh = BAUBLE_SHADES[bb.s % BAUBLE_SHADES.length];
-            /* Small shadow on needles */
-            ctx.fillStyle = 'rgba(5, 11, 8, 0.45)';
-            ctx.beginPath();
-            ctx.arc(bb.x + 1.5, bb.y + 2.2, bb.r * 1.02, 0, Math.PI * 2);
-            ctx.fill();
-
-            /* Tiny brass hanging cap */
-            ctx.fillStyle = '#C9A85B';
-            ctx.fillRect(bb.x - 1.5, bb.y - bb.r - 1.8, 3, 2.2);
-
-            /* 3D matte sphere gradient */
-            const grad = ctx.createRadialGradient(
-              bb.x - bb.r * 0.32, bb.y - bb.r * 0.34, bb.r * 0.12,
-              bb.x, bb.y, bb.r * 1.05
-            );
-            grad.addColorStop(0, sh.rim);
-            grad.addColorStop(0.42, sh.base);
-            grad.addColorStop(1, sh.dark);
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
-            ctx.fill();
-
-            /* Tiny crisp light gleam */
-            ctx.fillStyle = 'rgba(248, 244, 236, 0.52)';
-            ctx.beginPath();
-            ctx.arc(bb.x - bb.r * 0.32, bb.y - bb.r * 0.32, bb.r * 0.2, 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          /* 8. Compute 24 miniature bulb coordinates along the 4 garlands (stored normalized to logical W/H) */
-          this.bulbs = [];
-          let bIdx = 0;
-          garlands.forEach((g, gIdx) => {
-            const gcx = (g.x1 + g.x2) * 0.5;
-            const gcy = (g.y1 + g.y2) * 0.5 + g.sag;
-            for (let i = 0; i < g.bulbs; i += 1) {
-              const t = (i + 0.55) / (g.bulbs + 0.1);
-              const inv = 1 - t;
-              const bx = inv * inv * g.x1 + 2 * inv * t * gcx + t * t * g.x2;
-              const by = inv * inv * g.y1 + 2 * inv * t * gcy + t * t * g.y2;
-              this.bulbs.push({
-                lx: bx - cx,
-                ly: by,
-                tier: gIdx + 1,
-                idx: bIdx,
-                r: 2.1 + (bIdx % 3) * 0.35,
-                colorIdx: bIdx % 3,
-                customColor: null,
-                burst: 0,
-                litAt: 1.52 + (bIdx / 24) * 0.95
-              });
-              bIdx += 1;
-            }
-          });
-
-          this.sprite = off;
+          } catch {
+            /* Graceful fallback (e.g. file:// CORS restriction), zero console error */
+          }
         }
 
         setCard(card) {
           this.card = card;
-          this.bulbs.forEach((b, i) => {
-            b.colorIdx = i % card.colors.length;
-            b.customColor = null;
+          this.bulbs.forEach((b) => {
             b.burst = 0;
           });
         }
@@ -4452,162 +4365,171 @@ var qrcode = function() {
           this.notePulse = 1.0;
         }
 
+        setEnabled(flag) {
+          this.enabled = flag;
+          this.rigEl.hidden = !flag;
+          if (!flag) {
+            this.aCtx.clearRect(0, 0, this.w, this.h);
+            this.gCtx.clearRect(0, 0, this.rigW, this.rigH);
+          } else {
+            this.resize();
+          }
+        }
+
         resize() {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           this.w = window.innerWidth;
           this.h = window.innerHeight;
-          this.canvas.width = Math.floor(this.w * dpr);
-          this.canvas.height = Math.floor(this.h * dpr);
-          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          this.baseH = Math.min(this.h * 0.54, this.w * 0.9, 410);
-          const dock = this.getDockLayout();
+          this.ambientCanvas.width = Math.floor(this.w * dpr);
+          this.ambientCanvas.height = Math.floor(this.h * dpr);
+          this.aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const isCompact = this.h <= 700;
+          const isMobile = this.w < 768;
+
+          const rigH = Math.round(Math.max(270, Math.min(this.h * 0.55, this.w * 0.72, 430)));
+          const rigW = Math.round(rigH * (800 / 1135));
+          this.rigH = rigH;
+          this.rigW = rigW;
+
+          this.centerY = Math.round(Math.max(54, Math.min(this.h * 0.16, (this.h - rigH) * 0.43)));
+          this.dockScale = isCompact ? 0.47 : (isMobile ? 0.53 : 0.58);
+          this.dockTop = isCompact ? 48 : (isMobile ? 58 : 68);
+
+          this.rigEl.style.setProperty('--rig-h', rigH + 'px');
+          this.glowCanvas.width = Math.max(1, Math.floor(rigW * dpr));
+          this.glowCanvas.height = Math.max(1, Math.floor(rigH * dpr));
+          this.gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          this.applyRigTransform();
+
+          const spacerH = Math.round(rigH * this.dockScale + (isCompact ? 14 : 22));
           if (this.onDockHeight) {
-            this.onDockHeight(dock.spacerHeight);
+            this.onDockHeight(spacerH);
           }
         }
 
-        getCenterLayout() {
-          return {
-            x: this.w * 0.5,
-            y: this.h * 0.18,
-            scale: 1.0
-          };
-        }
-
-        getDockLayout() {
-          const isCompact = this.h <= 700;
-          const isMobile = this.w < 768;
-          const scale = isCompact ? 0.46 : (isMobile ? 0.52 : 0.58);
-          const topOffset = isCompact ? 50 : (isMobile ? 62 : 70);
-          const drawnH = this.baseH * scale;
-          return {
-            x: this.w * 0.5,
-            y: topOffset,
-            scale,
-            spacerHeight: Math.round(drawnH + (isCompact ? 16 : 26))
-          };
+        applyRigTransform() {
+          const docked = this.phase >= 2;
+          const y = docked ? this.dockTop : this.centerY;
+          const sc = docked ? this.dockScale : 1;
+          this.rigEl.style.setProperty('--rig-y', y + 'px');
+          this.rigEl.style.setProperty('--rig-scale', String(sc));
+          this.rigEl.classList.toggle('is-lit', this.phase >= 1);
+          this.rigEl.classList.toggle('is-docked', docked);
         }
 
         seedSnow() {
-          const count = 19;
+          const count = 18;
           this.snow = [];
           for (let i = 0; i < count; i += 1) {
             const depth = 0.4 + Math.random() * 0.85;
             this.snow.push({
               x: Math.random() * this.w,
               y: Math.random() * this.h,
-              vy: (0.15 + Math.random() * 0.24) * depth,
-              wind: 0.06 + Math.random() * 0.12,
-              swayAmp: 0.14 + Math.random() * 0.22,
-              swaySpeed: 0.00055 + Math.random() * 0.0006,
+              vy: (0.14 + Math.random() * 0.22) * depth,
+              wind: 0.05 + Math.random() * 0.1,
+              swayAmp: 0.14 + Math.random() * 0.2,
+              swaySpeed: 0.0005 + Math.random() * 0.0006,
               phase: Math.random() * Math.PI * 2,
-              r: (0.9 + Math.random() * 1.45) * Math.sqrt(depth),
-              alpha: 0.14 + Math.random() * 0.24
+              r: (0.85 + Math.random() * 1.4) * Math.sqrt(depth),
+              alpha: 0.13 + Math.random() * 0.22
             });
           }
         }
 
         setPhase(p) {
           this.phase = p;
-          const now = performance.now();
-          if (p === 1) this.phaseStart = now;
-          else if (p === 2) this.glideStart = now;
+          if (p === 1) {
+            this.phaseStart = performance.now();
+          }
+          this.applyRigTransform();
         }
 
-        getUnitScale() {
-          return (this.baseH / this.logicalH) * this.curScale;
-        }
-
-        getStarScreenPos() {
-          const k = this.getUnitScale();
+        getCrownScreenPos() {
+          const rect = this.rigEl.getBoundingClientRect();
           return {
-            x: this.curX,
-            y: this.curY + 32 * k
-          };
-        }
-
-        getBulbScreenPos(b) {
-          const k = this.getUnitScale();
-          return {
-            x: this.curX + b.lx * k,
-            y: this.curY + b.ly * k
+            x: rect.left + this.crown.rx * rect.width,
+            y: rect.top + this.crown.ry * rect.height
           };
         }
 
         hitTest(clientX, clientY) {
-          const k = this.getUnitScale();
-          if (this.phase === 0) {
-            const top = this.curY + 12 * k;
-            const bot = this.curY + 408 * k;
-            const halfW = 148 * k;
-            if (clientY >= top && clientY <= bot && Math.abs(clientX - this.curX) <= halfW) {
-              return { type: 'tree' };
-            }
+          const rect = this.rigEl.getBoundingClientRect();
+          if (clientX < rect.left - 12 || clientX > rect.right + 12 ||
+              clientY < rect.top - 12 || clientY > rect.bottom + 12) {
             return null;
+          }
+          if (this.phase === 0) {
+            return { type: 'tree' };
           }
 
           const RADIUS = 24;
-          const sp = this.getStarScreenPos();
-          if (Math.hypot(clientX - sp.x, clientY - sp.y) <= RADIUS) {
-            return { type: 'star', x: sp.x, y: sp.y };
+          const cx = rect.left + this.crown.rx * rect.width;
+          const cy = rect.top + this.crown.ry * rect.height;
+          if (Math.hypot(clientX - cx, clientY - cy) <= RADIUS) {
+            return { type: 'crown' };
           }
 
           let best = null;
           let bestDist = RADIUS;
           for (let i = 0; i < this.bulbs.length; i += 1) {
-            const bp = this.getBulbScreenPos(this.bulbs[i]);
-            const d = Math.hypot(clientX - bp.x, clientY - bp.y);
+            const b = this.bulbs[i];
+            const bx = rect.left + b.rx * rect.width;
+            const by = rect.top + b.ry * rect.height;
+            const d = Math.hypot(clientX - bx, clientY - by);
             if (d <= bestDist) {
               bestDist = d;
-              best = { type: 'bulb', bulb: this.bulbs[i], x: bp.x, y: bp.y };
+              best = { type: 'bulb', bulb: b };
             }
           }
           return best;
         }
 
-        tapBulb(bulb, x, y) {
-          const palette = this.card.colors.concat(EXTRA_BULB_COLORS);
-          bulb.colorIdx = (bulb.colorIdx + 1) % palette.length;
-          bulb.customColor = palette[bulb.colorIdx];
+        tapBulb(bulb) {
           bulb.burst = 1.0;
-
           if (!this.reducedMotion) {
+            const lx = bulb.rx * this.rigW;
+            const ly = bulb.ry * this.rigH;
             for (let i = 0; i < 4; i += 1) {
-              const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.7;
-              const speed = 0.65 + Math.random() * 1.3;
+              const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.8;
+              const speed = 0.55 + Math.random() * 1.1;
               this.sparks.push({
-                x,
-                y,
+                x: lx,
+                y: ly,
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed + 0.28,
-                gravity: 0.048,
+                vy: Math.sin(angle) * speed + 0.25,
+                gravity: 0.04,
                 len: 3.5 + Math.random() * 2.5,
                 life: 1.0,
-                decay: 0.025,
-                color: bulb.customColor
+                decay: 0.026,
+                color: i % 2 === 0 ? '#FFE3A3' : '#FFF4D4'
               });
             }
           }
-          this.audio.playBell(this.card, bulb.idx + bulb.colorIdx, 0.14);
+          /* Quiet celesta note strictly in C Major */
+          this.audio.playBell(C_MAJOR_CARD, bulb.idx, 0.14);
         }
 
-        tapStar(x, y) {
-          this.starFlash = 1.0;
+        tapCrown() {
+          this.crownFlash = 1.0;
           if (!this.reducedMotion) {
-            const colors = ['#DFBE74', '#EDE8DE'].concat(this.card.colors);
-            for (let i = 0; i < 16; i += 1) {
-              const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.18;
-              const speed = 1.2 + Math.random() * 1.9;
+            const lx = this.crown.rx * this.rigW;
+            const ly = this.crown.ry * this.rigH;
+            const colors = ['#DFBE74', '#FFE3A3', '#FFF4D4'];
+            for (let i = 0; i < 15; i += 1) {
+              const angle = (Math.PI * 2 * i) / 15 + (Math.random() - 0.5) * 0.18;
+              const speed = 1.05 + Math.random() * 1.65;
               this.sparks.push({
-                x,
-                y,
+                x: lx,
+                y: ly,
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - 0.3,
-                gravity: 0.035,
-                len: 5 + Math.random() * 4,
+                vy: Math.sin(angle) * speed - 0.2,
+                gravity: 0.032,
+                len: 4.5 + Math.random() * 4,
                 life: 1.0,
-                decay: 0.018 + Math.random() * 0.008,
+                decay: 0.02 + Math.random() * 0.008,
                 color: colors[i % colors.length]
               });
             }
@@ -4616,9 +4538,9 @@ var qrcode = function() {
         }
 
         launchWish(word, fromX, fromY, onArrive) {
-          const sp = this.getStarScreenPos();
+          const sp = this.getCrownScreenPos();
           if (this.reducedMotion) {
-            this.starFlash = 1.0;
+            this.crownFlash = 1.0;
             if (onArrive) onArrive();
             return;
           }
@@ -4628,124 +4550,84 @@ var qrcode = function() {
               ch,
               startX: fromX + (idx - chars.length / 2) * 8,
               startY: fromY,
-              ctrlX: (fromX + sp.x) / 2 + (Math.random() - 0.5) * 84,
-              ctrlY: (fromY + sp.y) / 2 - 44,
+              ctrlX: (fromX + sp.x) / 2 + (Math.random() - 0.5) * 80,
+              ctrlY: (fromY + sp.y) / 2 - 42,
               t: -idx * 0.05,
               speed: 0.022,
-              color: idx % 2 === 0 ? '#DFBE74' : '#EDE8DE',
+              color: idx % 2 === 0 ? '#FFE3A3' : '#EDE8DE',
               isLast: idx === chars.length - 1,
               onArrive
             });
           });
         }
 
-        bulbIntensity(b, sec) {
-          if (this.reducedMotion) return 0.92;
+        bulbWave(b, sec) {
+          if (this.reducedMotion) return 0.72;
           const p = this.card.lightPattern;
-          let wave = 0.85;
-          const ny = b.ly / this.logicalH;
-          const nx = b.lx / this.logicalW;
+          let wave = 0.7;
           switch (p) {
             case 'breathe':
-              wave = 0.64 + 0.36 * Math.sin(sec * 1.45);
+              wave = 0.52 + 0.48 * Math.sin(sec * 1.45 + b.idx * 0.32);
               break;
             case 'wave-up':
-              wave = 0.56 + 0.44 * Math.sin(sec * 2.25 + ny * 7.2);
+              wave = 0.45 + 0.55 * Math.sin(sec * 2.25 + b.ry * 7.2);
               break;
             case 'rare-sparks': {
-              const s = Math.sin(sec * 1.25 + b.idx * 2.05);
-              wave = s > 0.8 ? 1.0 : 0.46 + 0.16 * Math.max(0, s);
+              const s = Math.sin(sec * 1.3 + b.idx * 2.15);
+              wave = s > 0.76 ? 1.0 : 0.36 + 0.2 * Math.max(0, s);
               break;
             }
             case 'checker':
-              wave = ((b.idx + Math.floor(sec * 1.85)) % 2 === 0) ? 0.96 : 0.36;
+              wave = ((b.idx + Math.floor(sec * 1.75)) % 2 === 0) ? 0.92 : 0.32;
               break;
             case 'spiral-up':
-              wave = 0.54 + 0.46 * Math.sin(sec * 2.55 + ny * 6.2 - nx * 4.8);
+              wave = 0.45 + 0.55 * Math.sin(sec * 2.4 + b.ry * 6.5 - b.rx * 5.0);
               break;
             case 'wave-down':
-              wave = 0.56 + 0.44 * Math.sin(sec * 2.25 - ny * 7.2);
+              wave = 0.45 + 0.55 * Math.sin(sec * 2.25 - b.ry * 7.2);
               break;
             case 'center-pulse': {
-              const dist = Math.hypot(nx * 1.4, ny - 0.5);
-              wave = 0.56 + 0.44 * Math.sin(sec * 2.0 - dist * 6.4);
+              const d = Math.hypot((b.rx - 0.5) * 1.4, b.ry - 0.5);
+              wave = 0.48 + 0.52 * Math.sin(sec * 2.0 - d * 6.4);
               break;
             }
             case 'diagonal-wave':
-              wave = 0.56 + 0.44 * Math.sin(sec * 2.4 + (nx * 4.4 + ny * 4.8));
+              wave = 0.46 + 0.54 * Math.sin(sec * 2.3 + (b.rx * 4.5 + b.ry * 4.8));
               break;
             case 'tier-shimmer':
-              wave = 0.56 + 0.44 * Math.sin(sec * 1.9 - b.tier * 1.3);
+              wave = 0.48 + 0.52 * Math.sin(sec * 1.9 - Math.floor(b.ry * 6) * 1.2);
               break;
             case 'calm-twinkle':
             default:
-              wave = 0.62 + 0.38 * Math.sin(sec * 1.65 + b.idx * 1.42);
+              wave = 0.52 + 0.48 * Math.sin(sec * 1.65 + b.idx * 1.38);
               break;
           }
-          return Math.min(1, wave + this.notePulse * 0.18 + b.burst * 0.42);
+          return Math.min(1, wave + this.notePulse * 0.22 + b.burst * 0.45);
         }
 
-        drawBrassStar(ctx, x, y, scale, alpha, flash) {
-          const major = (11 + flash * 3.8) * Math.max(0.7, scale);
-          const minor = major * 0.22;
-          const diag = major * 0.45;
-          const diagW = minor * 0.62;
-          const haloR = (10 + flash * 5) * Math.max(0.75, scale);
-
-          ctx.save();
-          ctx.globalAlpha = alpha;
-
-          const grad = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-          grad.addColorStop(0, 'rgba(223, 190, 116, 0.36)');
-          grad.addColorStop(1, 'rgba(223, 190, 116, 0)');
+        drawWarmGlow(ctx, x, y, radius, alpha, coreAlpha) {
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, 'rgba(255, 244, 212, ' + Math.min(0.62, coreAlpha).toFixed(3) + ')');
+          grad.addColorStop(0.22, 'rgba(255, 227, 163, ' + Math.min(0.32, alpha * 0.62).toFixed(3) + ')');
+          grad.addColorStop(0.55, 'rgba(255, 227, 163, ' + Math.min(0.11, alpha * 0.2).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(255, 227, 163, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(x, y, haloR, 0, Math.PI * 2);
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.fillStyle = 'rgba(223, 190, 116, 0.68)';
-          ctx.beginPath();
-          for (let i = 0; i < 4; i += 1) {
-            const a = Math.PI / 4 + i * (Math.PI / 2);
-            const ca = Math.cos(a);
-            const sa = Math.sin(a);
-            const px = -sa * diagW;
-            const py = ca * diagW;
-            ctx.moveTo(x + ca * diag, y + sa * diag);
-            ctx.lineTo(x + px, y + py);
-            ctx.lineTo(x - ca * diag * 0.15, y - sa * diag * 0.15);
-            ctx.lineTo(x - px, y - py);
-            ctx.closePath();
-          }
-          ctx.fill();
-
-          ctx.fillStyle = flash > 0.3 ? '#EDE8DE' : '#DFBE74';
-          ctx.beginPath();
-          ctx.moveTo(x, y - major * 1.12);
-          ctx.lineTo(x + minor, y - minor);
-          ctx.lineTo(x + major * 0.88, y);
-          ctx.lineTo(x + minor, y + minor);
-          ctx.lineTo(x, y + major * 0.96);
-          ctx.lineTo(x - minor, y + minor);
-          ctx.lineTo(x - major * 0.88, y);
-          ctx.lineTo(x - minor, y - minor);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.restore();
         }
 
         draw(now) {
-          const ctx = this.ctx;
-          ctx.clearRect(0, 0, this.w, this.h);
-
           if (!this.enabled) return;
 
           const sec = now * 0.001;
-          this.notePulse = Math.max(0, this.notePulse - 0.04);
-          this.starFlash = Math.max(0, this.starFlash - 0.035);
+          this.notePulse = Math.max(0, this.notePulse - 0.042);
+          this.crownFlash = Math.max(0, this.crownFlash - 0.036);
 
-          /* 1. Soft snow behind spruce (19 flakes, disabled in reduced motion) */
+          /* 1. Ambient canvas: quiet snow behind photo + flying wish word */
+          const aCtx = this.aCtx;
+          aCtx.clearRect(0, 0, this.w, this.h);
+
           if (!this.reducedMotion) {
             for (let i = 0; i < this.snow.length; i += 1) {
               const f = this.snow[i];
@@ -4758,126 +4640,92 @@ var qrcode = function() {
               if (f.x > this.w + 10) f.x = -10;
               if (f.x < -10) f.x = this.w + 10;
 
-              ctx.fillStyle = 'rgba(237, 232, 222, ' + f.alpha.toFixed(2) + ')';
-              ctx.beginPath();
-              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-              ctx.fill();
+              aCtx.fillStyle = 'rgba(237, 232, 222, ' + f.alpha.toFixed(2) + ')';
+              aCtx.beginPath();
+              aCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              aCtx.fill();
             }
           }
 
-          /* 2. Compute current tree position & scale */
-          const center = this.getCenterLayout();
-          const dock = this.getDockLayout();
+          if (this.wishes.length > 0) {
+            const sp = this.getCrownScreenPos();
+            for (let i = this.wishes.length - 1; i >= 0; i -= 1) {
+              const w = this.wishes[i];
+              w.t += w.speed;
+              if (w.t < 0) continue;
+              if (w.t >= 1) {
+                this.crownFlash = 1.0;
+                if (w.isLast && w.onArrive) w.onArrive();
+                this.wishes.splice(i, 1);
+                continue;
+              }
+              const u = 1 - w.t;
+              const x = u * u * w.startX + 2 * u * w.t * w.ctrlX + w.t * w.t * sp.x;
+              const y = u * u * w.startY + 2 * u * w.t * w.ctrlY + w.t * w.t * sp.y;
 
-          if (this.phase === 0 || this.phase === 1) {
-            this.curX = center.x;
-            this.curY = center.y;
-            this.curScale = center.scale;
-          } else if (this.phase === 2) {
-            const p = Math.min(1, (now - this.glideStart) / this.glideDuration);
-            const e = easeOutExpo(p);
-            this.curX = center.x + (dock.x - center.x) * e;
-            this.curY = center.y + (dock.y - center.y) * e;
-            this.curScale = center.scale + (dock.scale - center.scale) * e;
-          } else {
-            this.curX = dock.x;
-            this.curY = dock.y;
-            this.curScale = dock.scale;
+              aCtx.save();
+              aCtx.globalAlpha = Math.min(1, (1 - w.t) * 1.65);
+              aCtx.fillStyle = w.color;
+              aCtx.font = '400 13px "Onest", system-ui, sans-serif';
+              aCtx.textAlign = 'center';
+              aCtx.textBaseline = 'middle';
+              aCtx.fillText(w.ch, x, y);
+              aCtx.restore();
+            }
           }
 
-          const k = this.getUnitScale();
-          const drawW = this.logicalW * k;
-          const drawH = this.logicalH * k;
-          const drawX = this.curX - drawW * 0.5;
-          const drawY = this.curY;
+          /* 2. Mapped warm fairy-light glows + crown breath + sparks strictly synced on rig canvas */
+          const gCtx = this.gCtx;
+          gCtx.clearRect(0, 0, this.rigW, this.rigH);
+
           const elapsed1 = (now - this.phaseStart) * 0.001;
+          const cx = this.crown.rx * this.rigW;
+          const cy = this.crown.ry * this.rigH;
+          const sizeK = this.rigH / 430;
 
-          /* 3. Draw pre-rendered gouache spruce sprite with smooth bottom-to-top Phase 1 reveal */
-          let treeAlpha = 1.0;
-          let revealP = 1.0;
+          gCtx.save();
+          gCtx.globalCompositeOperation = 'lighter';
+
           if (this.phase === 0) {
-            treeAlpha = 0.36;
-          } else if (this.phase === 1 && !this.reducedMotion) {
-            revealP = Math.min(1, elapsed1 / 1.25);
-            if (elapsed1 < 1.35) {
-              const settle = elapsed1 / 1.35;
-              const gentleDip = 0.12 * Math.sin(elapsed1 * Math.PI * 3.2) * (1 - settle * 0.7);
-              treeAlpha = Math.max(0.36, Math.min(1, 0.48 + 0.52 * settle + gentleDip));
-            }
-          }
-
-          if (this.sprite) {
-            ctx.save();
-            ctx.globalAlpha = treeAlpha;
-            if (this.phase === 1 && revealP < 1 && !this.reducedMotion) {
-              const clipY = drawY + drawH * (1 - revealP);
-              ctx.beginPath();
-              ctx.rect(drawX - 10, clipY, drawW + 20, drawH * revealP + 10);
-              ctx.clip();
-            }
-            ctx.drawImage(this.sprite, drawX, drawY, drawW, drawH);
-            ctx.restore();
-          }
-
-          /* 4. Brass star & 24 warm miniature bulbs with nearby #548D65 needle bounce light */
-          const sp = this.getStarScreenPos();
-          if (this.phase === 0) {
-            const gleam = this.reducedMotion ? 0.58 : (0.46 + 0.18 * Math.sin(sec * 1.8));
-            this.drawBrassStar(ctx, sp.x, sp.y, this.curScale, gleam, 0);
+            /* Phase 0: barely breathing warm tip light on quiet silhouette */
+            const breath = this.reducedMotion ? 0.3 : (0.2 + 0.12 * Math.sin(sec * 1.7));
+            this.drawWarmGlow(gCtx, cx, cy, 12 * sizeK, breath, breath * 1.15);
           } else {
-            const starOn = this.phase >= 2 || this.reducedMotion || elapsed1 >= 1.32;
-            if (starOn) {
-              const sf = this.phase === 1 && !this.reducedMotion ? Math.min(1, (elapsed1 - 1.32) / 0.28) : 1;
-              const sb = this.reducedMotion ? 1 : (0.9 + 0.1 * Math.sin(sec * 2.0));
-              this.drawBrassStar(ctx, sp.x, sp.y, this.curScale, sf * sb, this.starFlash);
-            }
-
+            /* Real mapped fairy-light bulbs (delicate golden-amber #FFE3A3 / #FFF4D4, optical falloff) */
             for (let i = 0; i < this.bulbs.length; i += 1) {
               const b = this.bulbs[i];
-              b.burst = Math.max(0, b.burst - 0.05);
-              const isLit = this.phase >= 2 || this.reducedMotion || elapsed1 >= b.litAt;
-              if (!isLit) continue;
+              b.burst = Math.max(0, b.burst - 0.048);
 
-              const bp = this.getBulbScreenPos(b);
-              const colHex = b.customColor || this.card.colors[b.colorIdx % this.card.colors.length];
-              const rgb = hexToRgb(colHex);
-              const intensity = this.bulbIntensity(b, sec);
-              const rad = b.r * Math.max(0.72, Math.sqrt(this.curScale));
-              const haloR = (6.2 + intensity * 2.8 + b.burst * 3.2) * Math.max(0.75, Math.sqrt(this.curScale));
+              let reveal = 1.0;
+              if (this.phase === 1 && !this.reducedMotion) {
+                if (elapsed1 < b.litAt) continue;
+                reveal = Math.min(1, (elapsed1 - b.litAt) / 0.38);
+              }
 
-              /* Subtle warm bounce on immediate nearby pine tips (#548D65) */
-              const bounceR = haloR * 1.45;
-              const bGrad = ctx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, bounceR);
-              bGrad.addColorStop(0, 'rgba(84, 141, 101, ' + (0.22 * intensity).toFixed(2) + ')');
-              bGrad.addColorStop(1, 'rgba(84, 141, 101, 0)');
-              ctx.fillStyle = bGrad;
-              ctx.beginPath();
-              ctx.arc(bp.x, bp.y, bounceR, 0, Math.PI * 2);
-              ctx.fill();
+              const wave = this.bulbWave(b, sec);
+              const alpha = (0.15 + 0.34 * wave + b.burst * 0.25) * reveal;
+              const radius = Math.min(11, b.baseR + wave * 2.1 + b.burst * 3.0) * sizeK;
+              const bx = b.rx * this.rigW;
+              const by = b.ry * this.rigH;
 
-              /* Short dense warm bulb halo (6..9px) */
-              const grad = ctx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, haloR);
-              grad.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (0.44 * intensity).toFixed(2) + ')');
-              grad.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
-              ctx.fillStyle = grad;
-              ctx.beginPath();
-              ctx.arc(bp.x, bp.y, haloR, 0, Math.PI * 2);
-              ctx.fill();
+              this.drawWarmGlow(gCtx, bx, by, radius, alpha, alpha * 1.15);
+            }
 
-              /* Bulb core */
-              ctx.fillStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (0.68 + 0.32 * intensity).toFixed(2) + ')';
-              ctx.beginPath();
-              ctx.arc(bp.x, bp.y, rad, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.fillStyle = 'rgba(248, 244, 236, ' + (0.58 * intensity + b.burst * 0.42).toFixed(2) + ')';
-              ctx.beginPath();
-              ctx.arc(bp.x, bp.y, rad * 0.48, 0, Math.PI * 2);
-              ctx.fill();
+            /* Crown fairy-light at the top spire (radius 12..16px scaled cleanly) */
+            const crownReveal = (this.phase === 1 && !this.reducedMotion)
+              ? Math.max(0, Math.min(1, (elapsed1 - 2.15) / 0.4))
+              : 1.0;
+            if (crownReveal > 0) {
+              const cb = this.reducedMotion ? 0.38 : (0.3 + 0.14 * Math.sin(sec * 1.85) + this.notePulse * 0.1);
+              const cAlpha = Math.min(0.58, cb + this.crownFlash * 0.28) * crownReveal;
+              const cRad = Math.min(16, 12 + (cb - 0.25) * 9 + this.crownFlash * 4.2) * sizeK;
+              this.drawWarmGlow(gCtx, cx, cy, cRad, cAlpha, cAlpha * 1.15);
             }
           }
 
-          /* 5. Delicate thin-stroke sparks & star firework */
+          gCtx.restore();
+
+          /* Subtle brass sparks & crown firework strokes */
           for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
             const p = this.sparks[i];
             p.x += p.vx;
@@ -4890,43 +4738,18 @@ var qrcode = function() {
               continue;
             }
             const ang = Math.atan2(p.vy, p.vx);
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - Math.cos(ang) * p.len, p.y - Math.sin(ang) * p.len);
-            ctx.stroke();
-            ctx.restore();
+            gCtx.save();
+            gCtx.globalAlpha = Math.max(0, p.life);
+            gCtx.strokeStyle = p.color;
+            gCtx.lineWidth = 1.25;
+            gCtx.beginPath();
+            gCtx.moveTo(p.x, p.y);
+            gCtx.lineTo(p.x - Math.cos(ang) * p.len, p.y - Math.sin(ang) * p.len);
+            gCtx.stroke();
+            gCtx.restore();
           }
 
-          /* 6. Flying Wish Word Letters (using Onest 13px matching --fs-sm) */
-          for (let i = this.wishes.length - 1; i >= 0; i -= 1) {
-            const w = this.wishes[i];
-            w.t += w.speed;
-            if (w.t < 0) continue;
-            if (w.t >= 1) {
-              this.starFlash = 1.0;
-              if (w.isLast && w.onArrive) w.onArrive();
-              this.wishes.splice(i, 1);
-              continue;
-            }
-            const u = 1 - w.t;
-            const x = u * u * w.startX + 2 * u * w.t * w.ctrlX + w.t * w.t * sp.x;
-            const y = u * u * w.startY + 2 * u * w.t * w.ctrlY + w.t * w.t * sp.y;
-
-            ctx.save();
-            ctx.globalAlpha = Math.min(1, (1 - w.t) * 1.65);
-            ctx.fillStyle = w.color;
-            ctx.font = '400 13px "Onest", system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(w.ch, x, y);
-            ctx.restore();
-          }
-
-          /* 7. Smoothly update 3 thin CSS sound bars */
+          /* 3. Update 3 thin CSS sound bars */
           if (this.eqBars && this.eqBars.length === 3 && now - this.lastEqAt > 95) {
             this.lastEqAt = now;
             const heights = this.audio.getBarHeights(now);
@@ -4952,7 +4775,10 @@ var qrcode = function() {
       const root = document.documentElement;
       const body = document.body;
       const liveStatus = document.getElementById('live-status');
-      const canvasEl = document.getElementById('stage-canvas');
+      const ambientCanvasEl = document.getElementById('ambient-canvas');
+      const spruceRigEl = document.getElementById('spruce-rig');
+      const sprucePhotoEl = document.getElementById('spruce-photo');
+      const spruceGlowEl = document.getElementById('spruce-glow-canvas');
 
       const cardView = document.getElementById('card-view');
       const yearBtn = document.getElementById('year-btn');
@@ -4981,14 +4807,22 @@ var qrcode = function() {
       ];
       const creatorView = document.getElementById('creator-view');
 
-      let spruceCanvas = null;
+      let spruceStage = null;
       const audio = new JingleBellsAudio(() => {
-        if (spruceCanvas) spruceCanvas.pulseNote();
+        if (spruceStage) spruceStage.pulseNote();
       });
 
-      spruceCanvas = new GouacheSpruceCanvas(canvasEl, eqBars, audio, (spacerH) => {
-        root.style.setProperty('--tree-dock-h', spacerH + 'px');
-      });
+      spruceStage = new PhotoSpruceStage(
+        ambientCanvasEl,
+        spruceRigEl,
+        sprucePhotoEl,
+        spruceGlowEl,
+        eqBars,
+        audio,
+        (spacerH) => {
+          root.style.setProperty('--tree-dock-h', spacerH + 'px');
+        }
+      );
 
       document.addEventListener('visibilitychange', () => audio.handleVisibilityChange());
 
@@ -5049,7 +4883,7 @@ var qrcode = function() {
       }
 
       function renderCardContent(card) {
-        spruceCanvas.setCard(card);
+        spruceStage.setCard(card);
         root.style.setProperty('--accent', card.colors[0]);
 
         if (state.to) {
@@ -5100,7 +4934,7 @@ var qrcode = function() {
         });
       }
 
-      /* Phase 0 -> Phase 1 (5.0s center + Jingle Bells & sleigh bells) -> Phase 2 (0.9s glide up) -> Phase 3 */
+      /* Phase 0 -> Phase 1 (5.0s center + wave of mapped lights + Jingle Bells) -> Phase 2 (0.9s glide up) -> Phase 3 */
       function startScenario() {
         if (state.phase !== 0) return;
         clearTimers();
@@ -5112,11 +4946,10 @@ var qrcode = function() {
         ignitePrompt.classList.add('is-gone');
         ignitePrompt.setAttribute('aria-hidden', 'true');
         igniteBtn.disabled = true;
-        body.classList.add('canvas-interactive');
 
         if (isReducedMotion()) {
           state.phase = 3;
-          spruceCanvas.setPhase(3);
+          spruceStage.setPhase(3);
           audio.start(card);
           updateSoundUI(true);
           enterPhase3();
@@ -5125,18 +4958,18 @@ var qrcode = function() {
 
         state.phase = 1;
         state.phase1StartedAt = performance.now();
-        spruceCanvas.setPhase(1);
+        spruceStage.setPhase(1);
         audio.playWarmSwitch();
-
-        phaseTimers.push(window.setTimeout(() => {
-          spruceCanvas.starFlash = 0.85;
-          audio.playBell(card, 4, 0.14);
-        }, 1340));
 
         phaseTimers.push(window.setTimeout(() => {
           audio.start(card);
           updateSoundUI(true);
-        }, 1560));
+        }, 140));
+
+        phaseTimers.push(window.setTimeout(() => {
+          spruceStage.crownFlash = 0.75;
+          audio.playBell(C_MAJOR_CARD, 4, 0.13);
+        }, 2250));
 
         phaseTimers.push(window.setTimeout(() => {
           beginGlideUp();
@@ -5147,7 +4980,7 @@ var qrcode = function() {
         if (state.phase !== 1) return;
         clearTimers();
         state.phase = 2;
-        spruceCanvas.setPhase(2);
+        spruceStage.setPhase(2);
 
         phaseTimers.push(window.setTimeout(() => {
           enterPhase3();
@@ -5156,7 +4989,7 @@ var qrcode = function() {
 
       function enterPhase3() {
         state.phase = 3;
-        spruceCanvas.setPhase(3);
+        spruceStage.setPhase(3);
 
         messageStage.hidden = false;
         cardFooter.hidden = false;
@@ -5170,13 +5003,28 @@ var qrcode = function() {
         liveStatus.textContent = 'Открытка раскрыта.';
       }
 
+      function enterReducedMotionReady() {
+        clearTimers();
+        audio.stop();
+        audio.userMuted = true;
+        audio.currentCard = CARDS[state.cardIndex];
+        updateSoundUI(false);
+
+        ignitePrompt.classList.add('is-gone');
+        ignitePrompt.setAttribute('aria-hidden', 'true');
+        igniteBtn.disabled = true;
+        yearBtn.textContent = '2027';
+
+        enterPhase3();
+      }
+
       function resetToPhase0(shouldFocus) {
         clearTimers();
         audio.stop();
         updateSoundUI(false);
 
         state.phase = 0;
-        spruceCanvas.setPhase(0);
+        spruceStage.setPhase(0);
         yearBtn.textContent = '2027';
 
         messageStage.classList.remove('is-active');
@@ -5189,7 +5037,6 @@ var qrcode = function() {
         ignitePrompt.classList.remove('is-gone');
         ignitePrompt.removeAttribute('aria-hidden');
         igniteBtn.disabled = false;
-        body.classList.add('canvas-interactive');
         if (shouldFocus) {
           igniteBtn.focus({ preventScroll: true });
         }
@@ -5247,7 +5094,7 @@ var qrcode = function() {
         }
       }
 
-      /* Clicking top 2027 runs clean 2026 to 2027 transition (no em-dash) */
+      /* Clicking top 2027 runs clean 2026 to 2027 transition */
       function runYearTransition() {
         yearTimers.forEach((id) => window.clearTimeout(id));
         yearTimers = [];
@@ -5270,7 +5117,7 @@ var qrcode = function() {
           yearTimers.push(window.setTimeout(() => {
             yearBtn.textContent = f.txt;
             if (idx === frames.length - 1) {
-              spruceCanvas.starFlash = 0.85;
+              spruceStage.crownFlash = 0.85;
               audio.playResolveChord(card);
             }
           }, f.ms));
@@ -5280,10 +5127,10 @@ var qrcode = function() {
       function initCardMode() {
         state.mode = 'card';
         body.classList.remove('mode-builder');
-        body.classList.add('mode-card', 'canvas-interactive');
+        body.classList.add('mode-card');
         creatorView.hidden = true;
         cardView.hidden = false;
-        spruceCanvas.enabled = true;
+        spruceStage.setEnabled(true);
 
         const personal = readPersonalFromHash();
         if (personal) {
@@ -5315,24 +5162,28 @@ var qrcode = function() {
         }
 
         renderCardContent(CARDS[state.cardIndex]);
-        resetToPhase0(false);
+        if (isReducedMotion()) {
+          enterReducedMotionReady();
+        } else {
+          resetToPhase0(false);
+        }
       }
 
-      canvasEl.addEventListener('click', (e) => {
+      spruceRigEl.addEventListener('click', (e) => {
         if (state.mode !== 'card') return;
-        const hit = spruceCanvas.hitTest(e.clientX, e.clientY);
+        const hit = spruceStage.hitTest(e.clientX, e.clientY);
 
         if (state.phase === 0) {
           startScenario();
           return;
         }
 
-        if (hit && hit.type === 'star') {
-          spruceCanvas.tapStar(hit.x, hit.y);
+        if (hit && hit.type === 'crown') {
+          spruceStage.tapCrown();
           return;
         }
         if (hit && hit.type === 'bulb') {
-          spruceCanvas.tapBulb(hit.bulb, hit.x, hit.y);
+          spruceStage.tapBulb(hit.bulb);
           return;
         }
 
@@ -5395,9 +5246,8 @@ var qrcode = function() {
         wishInput.value = '';
         writeSavedWish(word);
 
-        spruceCanvas.launchWish(word, rect.left + rect.width / 2, rect.top, () => {
-          const sp = spruceCanvas.getStarScreenPos();
-          spruceCanvas.tapStar(sp.x, sp.y);
+        spruceStage.launchWish(word, rect.left + rect.width / 2, rect.top, () => {
+          spruceStage.tapCrown();
           renderSavedWish();
           messageStage.scrollTop = messageStage.scrollHeight;
         });
@@ -5428,7 +5278,7 @@ var qrcode = function() {
         body.classList.add('mode-builder');
         cardView.hidden = true;
         creatorView.hidden = false;
-        spruceCanvas.enabled = false;
+        spruceStage.setEnabled(false);
 
         if (builderInitialized) return;
         builderInitialized = true;
