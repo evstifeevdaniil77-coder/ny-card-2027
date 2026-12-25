@@ -15,12 +15,12 @@
   <style>
     :root {
       --bg: #0E1513;
-      --bg-center: #131E1B;
-      --surface: #17221F;
+      --surface: #161F1C;
       --rule: rgba(237, 232, 222, 0.14);
       --ink: #EDE8DE;
-      --muted: #9BA39D;
+      --muted: #9BA69F;
       --accent: #DFBE74;
+      --pine-note: #4E8268;
 
       /* Strictly 2 font families */
       --font-serif: 'Literata', Georgia, serif;
@@ -58,7 +58,6 @@
       min-height: 100dvh;
       overflow-x: hidden;
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 64% 56% at 50% 42%, var(--bg-center) 0%, var(--bg) 78%);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: var(--fs-md);
@@ -91,13 +90,13 @@
       border: 0;
     }
 
-    /* Static subtle paper grain (opacity: 0.028) */
+    /* Static subtle paper grain (opacity: 0.034) */
     .paper-grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.028;
+      opacity: 0.034;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
       background-repeat: repeat;
     }
@@ -112,14 +111,14 @@
       pointer-events: none;
     }
 
-    /* Unified Spruce Photo + Mapped Fairy-Light Glow Canvas Rig (moves & scales strictly as one unit) */
+    /* Unified Linocut Spruce + Mapped Golden-Star Glow Canvas Rig (moves & scales as one unit) */
     .spruce-rig {
       position: fixed;
       left: 50%;
       top: 0;
       z-index: 3;
       height: var(--rig-h, clamp(280px, min(55dvh, 72vw), 430px));
-      aspect-ratio: 800 / 1135;
+      aspect-ratio: 800 / 1157;
       transform-origin: 50% 0%;
       transform: translate3d(-50%, var(--rig-y, 120px), 0) scale(var(--rig-scale, 1));
       transition: transform 900ms var(--ease-out-expo);
@@ -128,24 +127,6 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       will-change: transform;
-    }
-
-    .spruce-shadow {
-      position: absolute;
-      left: 50%;
-      bottom: 1.5%;
-      width: 44%;
-      height: 4.5%;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(4, 9, 7, 0.9) 0%, rgba(4, 9, 7, 0) 72%);
-      opacity: 0.14;
-      pointer-events: none;
-      transition: opacity 900ms ease;
-    }
-
-    .spruce-rig.is-lit .spruce-shadow {
-      opacity: 0.26;
     }
 
     .spruce-photo {
@@ -418,8 +399,8 @@
     .brass-rule {
       width: 32px;
       height: 1px;
-      background-color: var(--accent);
-      opacity: 0.72;
+      background-color: var(--pine-note);
+      opacity: 0.78;
       margin: 0 0 clamp(12px, 2dvh, 18px);
       flex-shrink: 0;
     }
@@ -857,8 +838,7 @@
       .card-footer,
       .sound-bar,
       .spruce-rig,
-      .spruce-photo,
-      .spruce-shadow {
+      .spruce-photo {
         transition: none !important;
       }
 
@@ -875,8 +855,7 @@
   <div class="paper-grain" aria-hidden="true"></div>
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
   <div class="spruce-rig" id="spruce-rig">
-    <div class="spruce-shadow" aria-hidden="true"></div>
-    <img class="spruce-photo" id="spruce-photo" src="tree.webp" width="800" height="1135" alt="Новогодняя ель с тёплой гирляндой" decoding="async">
+    <img class="spruce-photo" id="spruce-photo" src="tree.webp" width="800" height="1157" alt="Новогодняя ель в стиле линогравюры" decoding="async">
     <canvas class="spruce-glow-canvas" id="spruce-glow-canvas" aria-hidden="true"></canvas>
   </div>
   <div class="sr-only" id="live-status" aria-live="polite"></div>
@@ -4160,16 +4139,13 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Cut-Out Spruce Photo + Auto-Mapped Real Fairy-Light Glow Stage
+       * Linocut Spruce Illustration + Auto-Mapped Golden Stars Glow Stage
        * --------------------------------------------------------------- */
-      const FALLBACK_CROWN = { rx: 0.5, ry: 0.0617 };
+      const FALLBACK_CROWN = { rx: 0.4992, ry: 0.0424 };
       const FALLBACK_BULBS = [
-        [0.3775, 0.807], [0.6025, 0.7841], [0.295, 0.77], [0.705, 0.7612],
-        [0.23, 0.7454], [0.7875, 0.7066], [0.2375, 0.6537], [0.5075, 0.6115],
-        [0.655, 0.6097], [0.4175, 0.5903], [0.34, 0.5709], [0.7475, 0.5639],
-        [0.285, 0.5551], [0.7275, 0.5128], [0.45, 0.4617], [0.3225, 0.4529],
-        [0.6975, 0.4405], [0.535, 0.4388], [0.515, 0.3648], [0.6025, 0.363],
-        [0.3925, 0.3154], [0.4675, 0.252], [0.5375, 0.2079], [0.5225, 0.1339]
+        [0.5768, 0.8366], [0.7096, 0.7916], [0.2767, 0.7914], [0.6464, 0.7312],
+        [0.3938, 0.6162], [0.3699, 0.5878], [0.6753, 0.5288], [0.6256, 0.5162],
+        [0.4145, 0.4207], [0.4152, 0.3647], [0.5423, 0.2636]
       ];
       const C_MAJOR_CARD = { transpose: 0 };
 
@@ -4253,7 +4229,7 @@ var qrcode = function() {
           }
         }
 
-        /* One-time offscreen canvas pixel scan for crown apex & 18..26 real warm fairy-light bulbs */
+        /* One-time offscreen canvas pixel scan for crown star & golden stars on the linocut */
         scanLightsFromImage(img) {
           try {
             const maxW = 420;
@@ -4268,69 +4244,77 @@ var qrcode = function() {
             ctx.drawImage(img, 0, 0, sw, sh);
             const px = ctx.getImageData(0, 0, sw, sh).data;
 
-            /* 1. Find top-most opaque tip (apex of spruce) */
-            let apexY = sh;
-            let apexXSum = 0;
-            let apexCount = 0;
-            for (let y = 0; y < sh; y += 1) {
-              for (let x = 0; x < sw; x += 1) {
-                const a = px[(y * sw + x) * 4 + 3];
-                if (a > 120) {
-                  if (y < apexY) {
-                    apexY = y;
-                    apexXSum = x;
-                    apexCount = 1;
-                  } else if (y <= apexY + 5) {
-                    apexXSum += x;
-                    apexCount += 1;
-                  }
-                }
-              }
-              if (apexCount > 0 && y > apexY + 5) break;
-            }
-            const topTipX = apexCount > 0 ? apexXSum / apexCount : sw * 0.5;
-            const topTipY = apexCount > 0 ? apexY : sh * 0.03;
+            const isGoldPixel = (r, g, b, a) => (
+              a >= 100 && r >= 150 && g >= 115 && r > g + 5 && g > b + 22 && (r - b) >= 45
+            );
 
-            /* 2. Collect bright warm fairy-light candidates (R > G > B) */
-            const candidates = [];
-            for (let y = 2; y < sh - 2; y += 1) {
+            /* 1. Find centroid of the top golden star (within top 10% height) */
+            let topSumX = 0;
+            let topSumY = 0;
+            let topW = 0;
+            const topLimit = Math.floor(sh * 0.1);
+            for (let y = 2; y < topLimit; y += 1) {
               for (let x = 2; x < sw - 2; x += 1) {
                 const i = (y * sw + x) * 4;
                 const r = px[i];
                 const g = px[i + 1];
                 const b = px[i + 2];
                 const a = px[i + 3];
-                if (a < 110) continue;
-                if (r >= 200 && g >= 125 && r > g + 8 && g > b + 12 && (r - b) >= 45) {
-                  const score = (r * 1.15 + g * 0.85 - b * 0.9) + (r - b) * 0.5;
-                  candidates.push({ x, y, score });
+                if (isGoldPixel(r, g, b, a)) {
+                  const wt = r - b;
+                  topSumX += x * wt;
+                  topSumY += y * wt;
+                  topW += wt;
+                }
+              }
+            }
+            const crownPt = topW > 0
+              ? { rx: (topSumX / topW) / sw, ry: (topSumY / topW) / sh }
+              : { rx: FALLBACK_CROWN.rx, ry: FALLBACK_CROWN.ry };
+
+            /* 2. Collect local golden clusters below top 10% (distinct from pale cream and pine green) */
+            const candidates = [];
+            for (let y = topLimit; y < sh - 2; y += 2) {
+              for (let x = 2; x < sw - 2; x += 2) {
+                const i = (y * sw + x) * 4;
+                if (!isGoldPixel(px[i], px[i + 1], px[i + 2], px[i + 3])) continue;
+                let sumX = 0;
+                let sumY = 0;
+                let sumW = 0;
+                for (let dy = -4; dy <= 4; dy += 1) {
+                  for (let dx = -4; dx <= 4; dx += 1) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    if (nx < 0 || nx >= sw || ny < 0 || ny >= sh) continue;
+                    const ni = (ny * sw + nx) * 4;
+                    const nr = px[ni];
+                    const ng = px[ni + 1];
+                    const nb = px[ni + 2];
+                    const na = px[ni + 3];
+                    if (isGoldPixel(nr, ng, nb, na)) {
+                      const wt = (nr - nb) + (ng - nb) * 0.5;
+                      sumX += nx * wt;
+                      sumY += ny * wt;
+                      sumW += wt;
+                    }
+                  }
+                }
+                if (sumW >= 240) {
+                  candidates.push({ x: sumX / sumW, y: sumY / sumW, score: sumW });
                 }
               }
             }
             candidates.sort((a, b) => b.score - a.score);
 
-            /* 3. Find bright warm light near the top apex */
-            let crownPt = null;
-            for (let i = 0; i < candidates.length; i += 1) {
-              const c = candidates[i];
-              if (c.y < sh * 0.12 && Math.abs(c.x - topTipX) < sw * 0.08) {
-                crownPt = { rx: c.x / sw, ry: c.y / sh };
-                break;
-              }
-            }
-            if (!crownPt) {
-              crownPt = { rx: topTipX / sw, ry: Math.min(0.12, topTipY / sh + 0.03) };
-            }
-
-            /* 4. Non-maximum suppression to select 18..24 well-spaced real fairy lights */
-            const minDist = sw * 0.058;
+            /* 3. Non-maximum suppression to select painted golden stars & sparkles */
+            const minDist = sw * 0.046;
             const picked = [];
             const crownPxX = crownPt.rx * sw;
             const crownPxY = crownPt.ry * sh;
 
             for (let i = 0; i < candidates.length; i += 1) {
               const c = candidates[i];
-              if (Math.hypot(c.x - crownPxX, c.y - crownPxY) < minDist * 0.85) continue;
+              if (Math.hypot(c.x - crownPxX, c.y - crownPxY) < minDist) continue;
               let tooClose = false;
               for (let j = 0; j < picked.length; j += 1) {
                 if (Math.hypot(c.x - picked[j].x, c.y - picked[j].y) < minDist) {
@@ -4340,11 +4324,11 @@ var qrcode = function() {
               }
               if (!tooClose) {
                 picked.push(c);
-                if (picked.length >= 24) break;
+                if (picked.length >= 16) break;
               }
             }
 
-            if (picked.length >= 14) {
+            if (picked.length >= 6) {
               picked.sort((a, b) => b.y - a.y); /* bottom to top wave order */
               const relPairs = picked.map((pt) => [pt.x / sw, pt.y / sh]);
               this.applyBulbCoords(crownPt, relPairs, 'pixels');
@@ -4389,7 +4373,7 @@ var qrcode = function() {
           const isMobile = this.w < 768;
 
           const rigH = Math.round(Math.max(270, Math.min(this.h * 0.55, this.w * 0.72, 430)));
-          const rigW = Math.round(rigH * (800 / 1135));
+          const rigW = Math.round(rigH * (800 / 1157));
           this.rigH = rigH;
           this.rigW = rigW;
 
@@ -4492,9 +4476,9 @@ var qrcode = function() {
           if (!this.reducedMotion) {
             const lx = bulb.rx * this.rigW;
             const ly = bulb.ry * this.rigH;
-            for (let i = 0; i < 4; i += 1) {
-              const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.8;
-              const speed = 0.55 + Math.random() * 1.1;
+            for (let i = 0; i < 3; i += 1) {
+              const angle = (Math.PI * 2 * i) / 3 + Math.random() * 0.9;
+              const speed = 0.55 + Math.random() * 1.0;
               this.sparks.push({
                 x: lx,
                 y: ly,
@@ -4504,11 +4488,11 @@ var qrcode = function() {
                 len: 3.5 + Math.random() * 2.5,
                 life: 1.0,
                 decay: 0.026,
-                color: i % 2 === 0 ? '#FFE3A3' : '#FFF4D4'
+                color: i % 2 === 0 ? '#F2D892' : '#EDE8DE'
               });
             }
           }
-          /* Quiet celesta note strictly in C Major */
+          /* Quiet celesta bell strictly in C Major */
           this.audio.playBell(C_MAJOR_CARD, bulb.idx, 0.14);
         }
 
@@ -4517,17 +4501,17 @@ var qrcode = function() {
           if (!this.reducedMotion) {
             const lx = this.crown.rx * this.rigW;
             const ly = this.crown.ry * this.rigH;
-            const colors = ['#DFBE74', '#FFE3A3', '#FFF4D4'];
-            for (let i = 0; i < 15; i += 1) {
-              const angle = (Math.PI * 2 * i) / 15 + (Math.random() - 0.5) * 0.18;
-              const speed = 1.05 + Math.random() * 1.65;
+            const colors = ['#F2D892', '#DFBE74', '#EDE8DE'];
+            for (let i = 0; i < 14; i += 1) {
+              const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.16;
+              const speed = 1.0 + Math.random() * 1.5;
               this.sparks.push({
                 x: lx,
                 y: ly,
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - 0.2,
-                gravity: 0.032,
-                len: 4.5 + Math.random() * 4,
+                vy: Math.sin(angle) * speed - 0.15,
+                gravity: 0.028,
+                len: 5.5 + Math.random() * 4.5,
                 life: 1.0,
                 decay: 0.02 + Math.random() * 0.008,
                 color: colors[i % colors.length]
@@ -4607,10 +4591,10 @@ var qrcode = function() {
 
         drawWarmGlow(ctx, x, y, radius, alpha, coreAlpha) {
           const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-          grad.addColorStop(0, 'rgba(255, 244, 212, ' + Math.min(0.62, coreAlpha).toFixed(3) + ')');
-          grad.addColorStop(0.22, 'rgba(255, 227, 163, ' + Math.min(0.32, alpha * 0.62).toFixed(3) + ')');
-          grad.addColorStop(0.55, 'rgba(255, 227, 163, ' + Math.min(0.11, alpha * 0.2).toFixed(3) + ')');
-          grad.addColorStop(1, 'rgba(255, 227, 163, 0)');
+          grad.addColorStop(0, 'rgba(250, 240, 210, ' + Math.min(0.56, coreAlpha).toFixed(3) + ')');
+          grad.addColorStop(0.24, 'rgba(242, 216, 146, ' + Math.min(0.34, alpha * 0.68).toFixed(3) + ')');
+          grad.addColorStop(0.58, 'rgba(242, 216, 146, ' + Math.min(0.11, alpha * 0.22).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(242, 216, 146, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -4691,7 +4675,7 @@ var qrcode = function() {
             const breath = this.reducedMotion ? 0.3 : (0.2 + 0.12 * Math.sin(sec * 1.7));
             this.drawWarmGlow(gCtx, cx, cy, 12 * sizeK, breath, breath * 1.15);
           } else {
-            /* Real mapped fairy-light bulbs (delicate golden-amber #FFE3A3 / #FFF4D4, optical falloff) */
+            /* Restrained matte warm brass light strictly over painted golden stars (#F2D892, r=6..11px, a=0.10..0.48) */
             for (let i = 0; i < this.bulbs.length; i += 1) {
               const b = this.bulbs[i];
               b.burst = Math.max(0, b.burst - 0.048);
@@ -4703,23 +4687,23 @@ var qrcode = function() {
               }
 
               const wave = this.bulbWave(b, sec);
-              const alpha = (0.15 + 0.34 * wave + b.burst * 0.25) * reveal;
-              const radius = Math.min(11, b.baseR + wave * 2.1 + b.burst * 3.0) * sizeK;
+              const alpha = (0.1 + 0.34 * wave + b.burst * 0.24) * reveal;
+              const radius = Math.min(11, Math.max(6, b.baseR + wave * 2.1 + b.burst * 3.0)) * sizeK;
               const bx = b.rx * this.rigW;
               const by = b.ry * this.rigH;
 
               this.drawWarmGlow(gCtx, bx, by, radius, alpha, alpha * 1.15);
             }
 
-            /* Crown fairy-light at the top spire (radius 12..16px scaled cleanly) */
+            /* Crown golden star at the top (radius 12..16px scaled cleanly) */
             const crownReveal = (this.phase === 1 && !this.reducedMotion)
               ? Math.max(0, Math.min(1, (elapsed1 - 2.15) / 0.4))
               : 1.0;
             if (crownReveal > 0) {
-              const cb = this.reducedMotion ? 0.38 : (0.3 + 0.14 * Math.sin(sec * 1.85) + this.notePulse * 0.1);
-              const cAlpha = Math.min(0.58, cb + this.crownFlash * 0.28) * crownReveal;
-              const cRad = Math.min(16, 12 + (cb - 0.25) * 9 + this.crownFlash * 4.2) * sizeK;
-              this.drawWarmGlow(gCtx, cx, cy, cRad, cAlpha, cAlpha * 1.15);
+              const cb = this.reducedMotion ? 0.34 : (0.26 + 0.14 * Math.sin(sec * 1.85) + this.notePulse * 0.1);
+              const cAlpha = Math.min(0.48, cb + this.crownFlash * 0.26) * crownReveal;
+              const cRad = Math.min(16, Math.max(12, 12 + (cb - 0.2) * 8 + this.crownFlash * 4.0)) * sizeK;
+              this.drawWarmGlow(gCtx, cx, cy, cRad, cAlpha, cAlpha * 1.18);
             }
           }
 
