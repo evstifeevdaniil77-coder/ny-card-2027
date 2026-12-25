@@ -15,18 +15,16 @@
   <style>
     :root {
       --bg: #050B07;
-      --bg-panel: rgba(5, 11, 7, 0.84);
       --line: #1E4D2F;
       --green: #42E882;
       --muted: #5A9A72;
       --ink: #D8FBE4;
       --glow: rgba(66, 232, 130, 0.35);
+      --star-gold: #FFD166;
 
-      /* Active ornament palette (updated per motif; tree branches stay --green) */
       --orn-a: #FFBE5C;
       --orn-b: #FF785A;
       --orn-c: #FFF0B3;
-      --star-color: #FFE47A;
       --mode-accent: #FFBE5C;
 
       --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, 'Courier New', monospace;
@@ -87,7 +85,7 @@
       border: 0;
     }
 
-    /* Single Canvas layer (snow behind tree + sparks/fireworks/wish) */
+    /* Single shared Canvas layer (snow behind tree + sparks + ASCII firework + wish flight) */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -97,7 +95,32 @@
       z-index: 1;
     }
 
-    /* Screen CRT overlays (NO warm-up flash) */
+    /* [#2] Slow semi-transparent screen refresh sweep (~7s) */
+    .crt-sweep {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: -18vh;
+      height: 14vh;
+      pointer-events: none;
+      z-index: 19;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(66, 232, 130, 0.045) 45%,
+        rgba(66, 232, 130, 0.065) 55%,
+        transparent 100%
+      );
+      animation: screenSweep 7.2s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes screenSweep {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(132vh); }
+    }
+
+    /* Scanlines & vignette (NO CRT warm-up) */
     .crt-scanlines {
       position: fixed;
       inset: 0;
@@ -125,131 +148,82 @@
       );
     }
 
-    /* [#2] Slow screen refresh sweep bar (~7s) */
-    .crt-sweep {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: -18vh;
-      height: 14vh;
-      pointer-events: none;
-      z-index: 19;
-      background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(66, 232, 130, 0.045) 45%,
-        rgba(66, 232, 130, 0.065) 55%,
-        transparent 100%
-      );
-      animation: screenSweep 7.2s linear infinite;
-      will-change: transform;
+    /* Keep white QR preview in ?create=1 completely free of scanlines */
+    body.mode-builder .crt-scanlines,
+    body.mode-builder .crt-vignette,
+    body.mode-builder .crt-sweep {
+      z-index: 2;
     }
 
-    @keyframes screenSweep {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(132vh); }
-    }
-
-    /* Main terminal shell (100dvh single screen) */
+    /* Main 100dvh Terminal Screen */
     .terminal {
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 780px;
+      max-width: 760px;
       height: 100dvh;
       margin: 0 auto;
       padding:
-        max(10px, env(safe-area-inset-top))
-        max(12px, env(safe-area-inset-right))
-        max(10px, env(safe-area-inset-bottom))
-        max(12px, env(safe-area-inset-left));
+        max(8px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
-      gap: clamp(6px, 1.1dvh, 12px);
+      gap: clamp(4px, 0.9dvh, 10px);
     }
 
-    /* Pseudographic top/bottom window bars */
-    .term-frame-top,
-    .term-frame-bot {
+    /* Pseudographic frame lines (never wrap on 360px) */
+    .term-bar {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       width: 100%;
       font-size: clamp(11px, 3vw, 13px);
-      line-height: 1.2;
+      line-height: 1.15;
       color: var(--line);
       white-space: nowrap;
       overflow: hidden;
       user-select: none;
     }
 
-    .term-frame-title {
+    .term-bar-label {
       color: var(--muted);
       flex-shrink: 0;
     }
 
-    .term-frame-fill {
+    .term-bar-fill {
       flex: 1 1 auto;
+      min-width: 0;
       overflow: hidden;
-      min-width: 0;
-      letter-spacing: 0;
     }
 
-    .term-frame-end {
+    .term-bar-end {
       flex-shrink: 0;
     }
 
-    /* Status line + live ASCII equalizer */
-    .term-status-row {
+    .term-status {
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      margin: 0;
+      min-height: 18px;
       font-size: clamp(11px, 3vw, 13px);
-      line-height: 1.35;
+      line-height: 1.3;
       color: var(--muted);
-      min-height: 20px;
-    }
-
-    .term-status-left {
-      min-width: 0;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .term-status-left strong {
+    .term-status strong {
       color: var(--green);
       font-weight: 500;
-    }
-
-    .term-status-left .old-year {
-      color: var(--muted);
-      text-decoration: line-through;
-      opacity: 0.72;
-    }
-
-    .term-eq {
-      flex-shrink: 0;
-      font-family: var(--font-mono);
-      font-size: clamp(11px, 3vw, 13px);
-      letter-spacing: 1px;
-      color: var(--green);
-      text-shadow: 0 0 8px var(--glow);
-      user-select: none;
-    }
-
-    .term-eq.is-muted {
-      color: var(--line);
-      text-shadow: none;
     }
 
     .term-target {
       flex-shrink: 0;
       margin: 0;
-      font-size: clamp(12px, 3.2vw, 14px);
-      line-height: 1.3;
+      font-size: clamp(11.5px, 3.1vw, 13.5px);
+      line-height: 1.25;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -260,21 +234,26 @@
       color: var(--muted);
     }
 
-    /* Centerpiece ASCII tree area */
+    /* ASCII Tree Container (always centered, 19-char strict alignment) */
     .tree-zone {
       flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(2px, 0.8dvh, 8px) 0;
-      position: relative;
+      padding: clamp(1px, 0.5dvh, 6px) 0;
     }
 
-    .tree-box {
+    .tree-wrap {
       display: inline-block;
       text-align: left;
       position: relative;
+      cursor: default;
+    }
+
+    .terminal.phase-2 .tree-wrap,
+    .terminal.phase-3 .tree-wrap {
+      cursor: pointer;
     }
 
     .tree {
@@ -290,123 +269,82 @@
       color: var(--green);
       text-shadow: 0 0 10px var(--glow);
       user-select: none;
-      transition: opacity 280ms ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 240ms ease;
     }
 
-    /* Phase 0: faint silhouette */
+    /* Phase 0: faint empty space / silhouette */
     .terminal.phase-0 .tree {
-      opacity: 0.07;
+      opacity: 0.06;
       text-shadow: none;
     }
 
-    .terminal.phase-0 .tree .orn,
-    .terminal.phase-0 .tree .star {
-      color: inherit;
-      text-shadow: none;
-      pointer-events: none;
-    }
-
-    /* Phase 1: faulty flickering bulb effect */
+    /* Phase 1: safe faulty-bulb flicker (<= 3 flashes/sec over ~1.8s) */
     .terminal.phase-1 .tree {
       opacity: 0.05;
+      text-shadow: none;
     }
 
     .terminal.phase-1.is-flickering .tree {
-      animation: faultyBulb 1.55s steps(1, end) forwards;
+      animation: faultyBulbSafe 1.85s ease-in-out forwards;
     }
 
-    @keyframes faultyBulb {
-      0%   { opacity: 0.06; filter: brightness(0.6); }
-      7%   { opacity: 0.88; filter: brightness(1.25); }
-      11%  { opacity: 0.12; filter: brightness(0.7); }
-      17%  { opacity: 0.95; filter: brightness(1.3); }
-      21%  { opacity: 0.04; filter: brightness(0.5); }
-      29%  { opacity: 0.08; filter: brightness(0.6); }
-      33%  { opacity: 0.72; filter: brightness(1.1); }
-      37%  { opacity: 0.18; filter: brightness(0.75); }
-      44%  { opacity: 1.00; filter: brightness(1.35); }
-      48%  { opacity: 0.25; filter: brightness(0.8); }
-      53%  { opacity: 0.92; filter: brightness(1.2); }
-      57%  { opacity: 0.10; filter: brightness(0.65); }
-      65%  { opacity: 0.96; filter: brightness(1.15); }
-      70%  { opacity: 0.45; filter: brightness(0.9); }
-      76%  { opacity: 1.00; filter: brightness(1.18); }
-      82%  { opacity: 0.78; filter: brightness(1.0); }
-      88%  { opacity: 1.00; filter: brightness(1.08); }
-      100% { opacity: 1.00; filter: brightness(1.0); }
+    @keyframes faultyBulbSafe {
+      0%   { opacity: 0.05; text-shadow: none; filter: brightness(0.6); }
+      10%  { opacity: 0.82; text-shadow: 0 0 14px var(--glow); filter: brightness(1.22); }
+      22%  { opacity: 0.14; text-shadow: none; filter: brightness(0.65); }
+      38%  { opacity: 0.96; text-shadow: 0 0 16px var(--glow); filter: brightness(1.28); }
+      52%  { opacity: 0.22; text-shadow: 0 0 4px var(--glow); filter: brightness(0.75); }
+      68%  { opacity: 0.94; text-shadow: 0 0 15px var(--glow); filter: brightness(1.2); }
+      80%  { opacity: 0.56; text-shadow: 0 0 8px var(--glow); filter: brightness(0.92); }
+      92%  { opacity: 1.00; text-shadow: 0 0 12px var(--glow); filter: brightness(1.08); }
+      100% { opacity: 1.00; text-shadow: 0 0 10px var(--glow); filter: brightness(1.0); }
     }
 
-    .terminal.phase-2 .tree {
+    .terminal.phase-2 .tree,
+    .terminal.phase-3 .tree {
       opacity: 1;
     }
 
-    /* Interactive ornaments & top star */
-    .tree .orn,
-    .tree .star {
+    /* Tree Star & Ornaments */
+    .tree .star,
+    .tree .orn {
       display: inline;
-      cursor: pointer;
-      transition: color 360ms ease, text-shadow 360ms ease, opacity 260ms ease;
+      transition: color 240ms ease, text-shadow 240ms ease, opacity 240ms ease;
     }
 
-    .terminal.phase-1 .tree .orn,
-    .terminal.phase-1 .tree .star {
+    /* Before lit in Phase 2, ornaments & star stay dim/green */
+    .tree .star:not(.is-lit),
+    .tree .orn:not(.is-lit) {
       color: var(--green);
       text-shadow: 0 0 8px var(--glow);
-      pointer-events: none;
     }
 
-    .terminal.phase-2 .tree .star {
-      color: var(--star-color);
-      text-shadow: 0 0 12px var(--star-color), 0 0 22px var(--star-color);
-      animation: starPulse 2.8s ease-in-out infinite;
+    .tree .star.is-lit {
+      color: var(--star-gold);
+      text-shadow: 0 0 10px var(--star-gold), 0 0 22px rgba(255, 209, 102, 0.7);
     }
 
-    .terminal.phase-2 .tree .orn[data-ch="o"] {
-      color: var(--orn-a);
-      text-shadow: 0 0 8px var(--orn-a);
+    .tree .orn.is-lit {
+      color: var(--orn-color, var(--orn-a));
+      text-shadow: 0 0 8px var(--orn-color, var(--orn-a));
     }
 
-    .terminal.phase-2 .tree .orn[data-ch="*"] {
-      color: var(--orn-b);
-      text-shadow: 0 0 8px var(--orn-b);
-    }
-
-    .terminal.phase-2 .tree .orn[data-ch="+"] {
-      color: var(--orn-c);
-      text-shadow: 0 0 8px var(--orn-c);
-    }
-
-    .terminal.phase-2 .tree .orn.is-dim {
-      opacity: 0.36;
+    .tree .orn.is-lit.is-dim {
+      opacity: 0.32;
       text-shadow: none;
     }
 
-    .terminal.phase-2 .tree .orn.is-burst,
-    .terminal.phase-2 .tree .star.is-burst {
+    /* [#7] Subtle note-synced glow pulse */
+    .tree.is-note-pulse .orn.is-lit:not(.is-dim) {
+      filter: brightness(1.22);
+    }
+
+    .tree .orn.is-burst,
+    .tree .star.is-burst {
       color: #FFFFFF !important;
-      text-shadow: 0 0 14px #FFFFFF, 0 0 26px var(--star-color) !important;
+      text-shadow: 0 0 14px #FFFFFF, 0 0 26px var(--star-gold) !important;
       opacity: 1 !important;
-    }
-
-    @keyframes starPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.72; }
-    }
-
-    .tree-hint {
-      margin: 4px 0 0;
-      font-size: 11px;
-      line-height: 1.2;
-      color: var(--muted);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 320ms ease;
-      text-align: center;
-    }
-
-    .terminal.phase-2 .tree-hint {
-      opacity: 0.85;
-      visibility: visible;
     }
 
     /* Phase 0 Launch Zone */
@@ -416,140 +354,146 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 8px 0;
+      gap: 10px;
       text-align: center;
     }
 
-    .launch-sub {
+    .launch-note {
       margin: 0;
-      font-size: clamp(12px, 3.2vw, 13px);
+      font-size: clamp(11px, 3vw, 12.5px);
       color: var(--muted);
     }
 
-    /* Phase 2 Message Zone (scrollable internally if long on 360x667) */
+    /* Phase 3 Message Divider & Scrollable Block */
+    .msg-divider {
+      flex-shrink: 0;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+    }
+
     .msg-zone {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      padding: 6px 2px 4px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      padding: 2px 2px 4px;
       scrollbar-width: thin;
       scrollbar-color: var(--line) transparent;
     }
 
-    .msg-meta {
+    .msg-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       font-size: 11px;
       line-height: 1.3;
       color: var(--muted);
     }
 
-    .msg-meta-mode {
-      color: var(--mode-accent);
-      white-space: nowrap;
+    .msg-header-left {
+      color: var(--green);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .msg-lines {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(5px, 0.9dvh, 10px);
+    .msg-header-right {
+      color: var(--mode-accent);
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    .msg-line {
+    .msg-text {
       margin: 0;
-      font-size: clamp(12.5px, 3.4vw, 15px);
+      font-size: clamp(12px, 3.3vw, 14.5px);
       line-height: 1.48;
       color: var(--ink);
+      white-space: pre-wrap;
       overflow-wrap: anywhere;
-      opacity: 0;
-      transform: translateY(4px);
     }
 
-    .msg-line.is-visible {
-      animation: lineTypeIn 380ms ease forwards;
-      animation-delay: calc(var(--i, 0) * 140ms);
+    .type-cursor {
+      display: inline-block;
+      color: var(--green);
+      animation: blinkCursor 720ms steps(1, end) infinite;
     }
 
-    @keyframes lineTypeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-foot-row {
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
     }
 
     .msg-signature {
-      margin: 0;
-      font-size: clamp(12px, 3.1vw, 13.5px);
+      margin: 6px 0 0;
+      font-size: clamp(11.5px, 3.1vw, 13px);
       color: var(--mode-accent);
       overflow-wrap: anywhere;
     }
 
-    .msg-signature:empty {
-      display: none;
-    }
-
-    .ps-box {
-      margin-top: 8px;
-      padding: 6px 8px;
+    .msg-ps {
+      margin: 6px 0 0;
+      padding: 5px 8px;
       border-left: 2px solid var(--mode-accent);
       background: rgba(66, 232, 130, 0.045);
       font-size: clamp(11.5px, 3vw, 13px);
-      line-height: 1.45;
+      line-height: 1.44;
       color: var(--ink);
+      white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
-    .ps-prefix {
-      color: var(--mode-accent);
-      margin-right: 6px;
-    }
-
-    .wish-log {
+    .msg-rm-box {
       margin: 6px 0 0;
-      font-size: 11.5px;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      background: rgba(66, 232, 130, 0.04);
+      font-size: clamp(11.5px, 3vw, 13px);
+      line-height: 1.4;
+      color: var(--green);
+      white-space: pre-wrap;
+    }
+
+    .msg-wish-saved {
+      margin: 6px 0 0;
+      font-size: clamp(11px, 3vw, 12.5px);
       line-height: 1.35;
-      color: var(--star-color);
+      color: var(--star-gold);
       overflow-wrap: anywhere;
     }
 
-    /* Inline Wish Ritual Panel */
-    .wish-panel {
+    /* [#4] Compact Wish Input (label ABOVE empty input maxlength="24", NO placeholder) */
+    .wish-form {
       flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 0 2px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 0 2px;
+      border-top: 1px solid var(--line);
     }
 
-    .wish-label {
-      width: 100%;
-      font-size: 11.5px;
+    .wish-form label {
+      font-size: 11px;
       color: var(--muted);
     }
 
+    .wish-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
     .wish-input {
-      flex: 1 1 160px;
+      flex: 1 1 auto;
       min-width: 0;
       min-height: 44px;
-      padding: 8px 10px;
+      padding: 6px 10px;
       border: 1px solid var(--line);
       border-radius: 0;
       background: rgba(66, 232, 130, 0.05);
@@ -563,28 +507,43 @@
       background: rgba(66, 232, 130, 0.09);
     }
 
-    /* Terminal Buttons (strictly square pseudographic style, >=44px tap targets) */
+    /* Two Quiet Bottom Rows (min-height: 44px per button, strict pseudographic square buttons) */
+    .controls-stack {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
     .tbtn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 44px;
       min-width: 44px;
-      padding: 0 11px;
+      padding: 0 9px;
       border: 1px solid var(--line);
       border-radius: 0;
-      background: rgba(66, 232, 130, 0.04);
+      background: rgba(66, 232, 130, 0.035);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: clamp(11px, 3vw, 12.5px);
+      font-size: clamp(11px, 2.9vw, 12.5px);
       font-weight: 500;
-      letter-spacing: 0.02em;
       text-decoration: none;
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
-      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -600,26 +559,18 @@
 
     .tbtn--primary {
       min-height: 48px;
-      padding: 0 20px;
+      padding: 0 18px;
       border-color: var(--green);
-      background: rgba(66, 232, 130, 0.12);
+      background: rgba(66, 232, 130, 0.11);
       color: var(--green);
-      font-size: clamp(12.5px, 3.4vw, 14px);
+      font-size: clamp(12px, 3.3vw, 14px);
       font-weight: 600;
-      box-shadow: 0 0 16px rgba(66, 232, 130, 0.14);
+      box-shadow: 0 0 14px rgba(66, 232, 130, 0.14);
     }
 
     .tbtn--primary:hover {
       background: var(--green);
       color: var(--bg);
-    }
-
-    .tbtn--inline {
-      min-height: 44px;
-      padding: 0 10px;
-      font-size: 11.5px;
-      color: var(--mode-accent);
-      border-color: var(--line);
     }
 
     .tbtn[aria-pressed="true"] {
@@ -632,38 +583,37 @@
       cursor: not-allowed;
     }
 
-    .term-controls {
+    .tbtn svg {
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
     }
 
-    .term-controls-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+    .eq-inline {
+      color: var(--green);
+      letter-spacing: 0.5px;
     }
 
-    /* Hidden Builder Mode (?create=1 only) */
+    .tbtn[aria-pressed="false"] .eq-inline {
+      color: var(--muted);
+    }
+
+    /* Hidden Creator Mode (?create=1 only) */
     .builder {
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 680px;
+      max-width: 660px;
       margin: 0 auto;
       padding:
-        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-top))
         max(14px, env(safe-area-inset-right))
         max(36px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
     }
 
     .builder-head {
-      margin: 12px 0 20px;
+      margin: 12px 0 18px;
     }
 
     .builder-kicker {
@@ -682,13 +632,13 @@
     .builder-form {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     @media (max-width: 520px) {
@@ -748,7 +698,7 @@
     }
 
     .ttextarea {
-      min-height: 112px;
+      min-height: 108px;
       resize: vertical;
     }
 
@@ -818,12 +768,6 @@
       line-height: 0;
     }
 
-    body.mode-builder .crt-scanlines,
-    body.mode-builder .crt-vignette,
-    body.mode-builder .crt-sweep {
-      z-index: 2;
-    }
-
     .builder-qr-canvas {
       display: block;
       width: min(64vw, 248px);
@@ -843,7 +787,7 @@
       max-width: 46ch;
       font-size: 12px;
       line-height: 1.45;
-      color: var(--orn-a);
+      color: var(--star-gold);
     }
 
     .builder-warning {
@@ -853,60 +797,43 @@
       color: var(--muted);
     }
 
-    .tbtn svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
+    /* Compact viewport tweaks (360x667) */
+    @media (max-height: 700px) {
+      .terminal {
+        gap: 3px;
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+      }
+
+      .tree {
+        line-height: 1.14;
+      }
+
+      .controls-stack {
+        gap: 3px;
+      }
+
+      .tbtn {
+        padding: 0 8px;
+        font-size: 11px;
+      }
     }
 
-    /* Reduced motion */
+    /* Reduced motion: disable flicker, snow, sweep bar, and typing cursor blink */
     @media (prefers-reduced-motion: reduce) {
-      .crt-sweep,
-      .terminal.phase-1.is-flickering .tree,
-      .terminal.phase-2 .tree .star {
+      .crt-sweep {
+        display: none !important;
         animation: none !important;
       }
 
-      .crt-sweep {
-        display: none;
-      }
-
       .terminal.phase-1.is-flickering .tree {
-        opacity: 1;
+        animation: none !important;
+        opacity: 1 !important;
+        text-shadow: 0 0 10px var(--glow) !important;
       }
 
-      .msg-line {
-        transform: none !important;
-      }
-
-      .msg-line.is-visible {
-        animation: lineFadeOnly 240ms ease forwards;
-        animation-delay: calc(var(--i, 0) * 60ms);
-      }
-
-      @keyframes lineFadeOnly {
-        from { opacity: 0; }
-        to   { opacity: 1; }
-      }
-    }
-
-    @media (max-height: 700px) {
-      .terminal {
-        gap: 4px;
-      }
-
-      .tree-zone {
-        padding: 0;
-      }
-
-      .tree-hint {
-        margin-top: 2px;
-        font-size: 10.5px;
-      }
-
-      .msg-line {
-        font-size: 12px;
-        line-height: 1.4;
+      .type-cursor {
+        animation: none !important;
       }
     }
   </style>
@@ -918,88 +845,85 @@
   <div class="crt-vignette" aria-hidden="true"></div>
   <div class="sr-only" id="live-status" aria-live="polite"></div>
 
-  <!-- Terminal Greeting Card (100dvh, NO CRT warm-up) -->
+  <!-- Retro-Terminal Card (100dvh, 4 phases, NO CRT warm-up) -->
   <div class="terminal phase-0" id="card-stage">
-    <div class="term-frame-top" aria-hidden="true">
-      <span class="term-frame-title">┌─ ny_2027.sh </span>
-      <span class="term-frame-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-      <span class="term-frame-end">┐</span>
+    <div class="term-bar" aria-hidden="true">
+      <span class="term-bar-label">┌─ ny_2027.sh </span>
+      <span class="term-bar-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+      <span class="term-bar-end">┐</span>
     </div>
 
-    <header class="term-status-row">
-      <div class="term-status-left" id="term-status">&gt; system: <strong>2027 ready</strong></div>
-      <div class="term-eq is-muted" id="term-eq" aria-hidden="true">▁▁▁▁▁▁</div>
-    </header>
-
+    <p class="term-status" id="term-status">&gt; system: <strong>2027 ready</strong></p>
     <p class="term-target" id="term-target" hidden></p>
 
     <section class="tree-zone" aria-label="Новогодняя ёлка">
-      <div class="tree-box">
+      <div class="tree-wrap" id="tree-wrap">
         <pre class="tree" id="ascii-tree"></pre>
       </div>
-      <p class="tree-hint" id="tree-hint">тап по огонькам и звезде ┼ — искры и звук</p>
     </section>
 
-    <!-- Phase 0: Waiting for user gesture -->
+    <!-- Phase 0 -->
     <section class="launch-zone" id="launch-zone" aria-label="Запуск открытки">
       <button type="button" class="tbtn tbtn--primary" id="open-btn">[ ENTER ] ЗАПУСТИТЬ_2027</button>
-      <p class="launch-sub" id="launch-sub">&gt; открой со звуком · 10 режимов света и музыки</p>
+      <p class="launch-note">&gt; открой со звуком</p>
     </section>
 
-    <!-- Phase 2: Message & hidden P.S. -->
+    <!-- Phase 3 -->
+    <div class="msg-divider" id="msg-divider" hidden aria-hidden="true">────────────────────────────────────────────────────────────────────────────────────────────────────────────────</div>
+
     <main class="msg-zone" id="msg-zone" hidden>
-      <div class="msg-meta">
-        <span id="msg-num">№ 01 / 10 · 2027</span>
-        <span class="msg-meta-mode" id="msg-mode">AMBER_TWINKLE · F lydian</span>
+      <div class="msg-header">
+        <span class="msg-header-left" id="msg-header-left">&gt; msg #01/10</span>
+        <span class="msg-header-right" id="msg-header-right">Дыхание · F lydian</span>
       </div>
-      <div class="msg-lines" id="msg-lines"></div>
-      <div class="msg-foot-row">
-        <p class="msg-signature" id="msg-signature"></p>
-        <button type="button" class="tbtn tbtn--inline" id="ps-btn" aria-expanded="false" aria-controls="ps-box">[ P.S. ]</button>
-      </div>
-      <div class="ps-box" id="ps-box" hidden>
-        <span class="ps-prefix">P.S.</span><span id="ps-text"></span>
-      </div>
-      <p class="wish-log" id="wish-log" hidden></p>
+      <p class="msg-text" id="msg-text"></p>
+      <p class="msg-signature" id="msg-signature" hidden></p>
+      <div class="msg-ps" id="msg-ps" hidden></div>
+      <div class="msg-rm-box" id="msg-rm-box" hidden></div>
+      <p class="msg-wish-saved" id="msg-wish-saved" hidden></p>
     </main>
 
-    <!-- Inline Wish Ritual -->
-    <form class="wish-panel" id="wish-panel" hidden>
-      <label class="wish-label" for="wish-input">&gt; загадать слово на 2027 (улетит к звезде ┼):</label>
-      <input class="wish-input" id="wish-input" type="text" maxlength="28" autocomplete="off">
-      <button type="submit" class="tbtn tbtn--primary" id="wish-send-btn">[ К ЗВЕЗДЕ ]</button>
+    <!-- [#4] Compact Wish Input (label ABOVE empty input maxlength="24", NO placeholder) -->
+    <form class="wish-form" id="wish-form" hidden>
+      <label for="wish-input">&gt; слово на 2027 (улетит к звезде ┼):</label>
+      <div class="wish-row">
+        <input class="wish-input" id="wish-input" type="text" maxlength="24" autocomplete="off">
+        <button type="submit" class="tbtn tbtn--primary" id="wish-send-btn">[ отправить ]</button>
+      </div>
     </form>
 
-    <!-- Phase 2 Controls -->
-    <footer class="term-controls" id="term-controls" hidden>
-      <div class="term-controls-group">
-        <button type="button" class="tbtn" id="sound-btn" aria-pressed="true">[ ЗВУК: ВКЛ ]</button>
-        <button type="button" class="tbtn" id="wish-toggle-btn" aria-expanded="false" aria-controls="wish-panel">[ СЛОВО ]</button>
+    <!-- Phase 3: Two quiet bottom rows (appear after typing completes) -->
+    <footer class="controls-stack" id="controls-stack" hidden>
+      <div class="controls-row" id="controls-row-1">
+        <button type="button" class="tbtn" id="ps-btn" aria-expanded="false">[ P.S. ]</button>
+        <button type="button" class="tbtn" id="rm-btn">[ 2026→2027 ]</button>
+        <button type="button" class="tbtn" id="wish-btn" aria-expanded="false" aria-controls="wish-form">[ загадать ]</button>
       </div>
-      <div class="term-controls-group">
-        <button type="button" class="tbtn" id="next-btn">[ ДРУГОЕ ]</button>
-        <button type="button" class="tbtn" id="reset-btn">[ ЗАНОВО ]</button>
+      <div class="controls-row" id="controls-row-2">
+        <button type="button" class="tbtn" id="sound-btn" aria-pressed="true">[ звук <span class="eq-inline" id="sound-eq">▁▃▅▂▄</span> ]</button>
+        <button type="button" class="tbtn" id="replay-btn">[ повтор ]</button>
+        <button type="button" class="tbtn" id="next-btn">[ ещё ]</button>
       </div>
     </footer>
 
-    <div class="term-frame-bot" aria-hidden="true">
-      <span class="term-frame-title">└─ 2027 </span>
-      <span class="term-frame-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-      <span class="term-frame-end">┘</span>
+    <div class="term-bar" aria-hidden="true">
+      <span class="term-bar-label">└─ 2027 </span>
+      <span class="term-bar-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+      <span class="term-bar-end">┘</span>
     </div>
   </div>
 
   <!-- Hidden Creator Mode (?create=1 only) -->
   <main class="builder" id="builder-view" hidden>
-    <div class="term-frame-top" aria-hidden="true">
-      <span class="term-frame-title">┌─ ny_2027.sh --create </span>
-      <span class="term-frame-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-      <span class="term-frame-end">┐</span>
+    <div class="term-bar" aria-hidden="true">
+      <span class="term-bar-label">┌─ ny_2027.sh --create </span>
+      <span class="term-bar-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+      <span class="term-bar-end">┐</span>
     </div>
 
     <header class="builder-head">
       <p class="builder-kicker">&gt; КОНСТРУКТОР ПЕРСОНАЛЬНОЙ ССЫЛКИ · 2027</p>
-      <h1 class="builder-title">Собрать открытку</h1>
+      <h1 class="builder-title">Создать открытку</h1>
     </header>
 
     <form class="builder-form" id="builder-form" novalidate>
@@ -1016,10 +940,10 @@
       </div>
 
       <div class="field">
-        <label for="f-preset">Мотив, свет и заготовка</label>
+        <label for="f-preset">Набор: послание, свет и музыка</label>
         <div class="preset-picker">
           <select class="tselect" id="f-preset" name="preset"></select>
-          <button type="button" class="tbtn" id="preview-audio-btn" aria-pressed="false">[ ПОСЛУШАТЬ ]</button>
+          <button type="button" class="tbtn" id="preview-audio-btn" aria-pressed="false">[ тест звука ]</button>
         </div>
         <p class="field-note" id="preset-summary"></p>
       </div>
@@ -1027,21 +951,21 @@
       <div class="field">
         <label for="f-text">Свой текст послания</label>
         <textarea class="ttextarea" id="f-text" name="text" rows="4" maxlength="2000"></textarea>
-        <p class="field-note">Если оставить пустым, откроется выбранная заготовка. Переносы строк разделяют абзацы.</p>
+        <p class="field-note">Если оставить пустым, откроется выбранная заготовка. Переносы строк сохраняются.</p>
       </div>
 
       <div class="field">
-        <label for="f-ps">Скрытый P.S. (необязательно)</label>
+        <label for="f-ps">Свой скрытый P.S.</label>
         <input class="tinput" id="f-ps" name="ps" type="text" maxlength="160" autocomplete="off">
-        <p class="field-note">Откроется по нажатию [ P.S. ]. Если оставить пустым, покажется секретная строка заготовки.</p>
+        <p class="field-note">Если указан свой текст без своего P.S., кнопка [ P.S. ] скроется автоматически.</p>
       </div>
 
       <div class="builder-actions">
         <button type="button" class="tbtn tbtn--primary" id="copy-link-btn">
-          <span id="copy-link-label">[ СКОПИРОВАТЬ ССЫЛКУ ]</span>
+          <span id="copy-link-label">[ скопировать ссылку ]</span>
         </button>
 
-        <a class="tbtn" id="open-preview-link" href="#" target="_blank" rel="noopener">[ ПРЕДПРОСМОТР ]</a>
+        <a class="tbtn" id="open-preview-link" href="#" target="_blank" rel="noopener">[ предпросмотр ]</a>
 
         <button type="button" class="tbtn" id="toggle-qr-btn" aria-expanded="false" aria-controls="builder-qr">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1052,7 +976,7 @@
             <path d="M20 14v3"/>
             <path d="M14 20h7"/>
           </svg>
-          <span id="toggle-qr-label">Показать QR</span>
+          <span id="toggle-qr-label">[ показать QR ]</span>
         </button>
       </div>
 
@@ -1073,17 +997,17 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Скачать QR (PNG)</span>
+          <span>[ скачать QR PNG ]</span>
         </button>
       </div>
 
-      <p class="builder-warning">&gt; Текст передаётся внутри ссылки после #. Не указывай пароли и секреты — любой с этой ссылкой сможет его прочитать.</p>
+      <p class="builder-warning">&gt; Текст хранится внутри ссылки после #. Не указывай пароли и секреты — любой с этой ссылкой сможет его прочитать.</p>
     </form>
 
-    <div class="term-frame-bot" style="margin-top: 22px;" aria-hidden="true">
-      <span class="term-frame-title">└─ EOF </span>
-      <span class="term-frame-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
-      <span class="term-frame-end">┘</span>
+    <div class="term-bar" style="margin-top: 20px;" aria-hidden="true">
+      <span class="term-bar-label">└─ EOF </span>
+      <span class="term-bar-fill">────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+      <span class="term-bar-end">┘</span>
     </div>
   </main>
 
@@ -3390,9 +3314,7 @@ var qrcode = function() {
     (function () {
       'use strict';
 
-      /* ---------------------------------------------------------------
-       * Exact 19-char wide ASCII Tree (every row is 19 characters)
-       * --------------------------------------------------------------- */
+      /* Exact 19-char wide ASCII Tree (19 lines x 19 chars) */
       const TREE_ROWS = [
         '         ┼         ',
         '        /│\\        ',
@@ -3415,20 +3337,17 @@ var qrcode = function() {
         '    ════╧═╧════    '
       ];
 
-      /* ---------------------------------------------------------------
-       * 10 Distinct Messages, Light Modes, Hidden P.S. & Musical Motifs
-       * --------------------------------------------------------------- */
+      /* 10 genuinely distinct messages, P.S., light modes (#10), palettes & motifs (58-76 BPM) */
       const CARDS = [
         {
           num: '01',
           title: 'Тихий вечер',
           keyName: 'F lydian',
-          lightMode: 'AMBER_TWINKLE',
-          lightPattern: 'twinkle',
+          modeLabel: 'Дыхание',
+          lightPattern: 'breathe',
           colors: ['#FFBE5C', '#FF7F5C', '#FFF0B8'],
-          starColor: '#FFE57F',
           bpm: 62,
-          filterHz: 1680,
+          filterHz: 1580,
           attack: 0.05,
           decay: 2.4,
           scale: [65, 67, 69, 71, 72, 74, 76, 77],
@@ -3439,30 +3358,25 @@ var qrcode = function() {
             [53, 60, 64, 67, 71]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 0, vel: 0.21 },
             { beat: 0.75, note: 1, vel: 0.16 },
             { beat: 1.5, note: 2, vel: 0.18 },
             { beat: 2.25, note: 4, vel: 0.14 },
             { beat: 3.0, note: 3, vel: 0.16 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Снег за окном не торопится, и тебе сегодня не нужно.',
-            'Пусть в 2027-м будет больше вечеров, когда в комнате тепло, телефон молчит, а мысли ложатся ровно.',
-            'С Новым годом.'
-          ],
-          ps: 'Самый тихий вечер в году часто оказывается самым важным.'
+          text: 'Снег за окном не торопится, и тебе сегодня не нужно.\nПусть в 2027-м будет больше вечеров, когда в комнате тепло, телефон молчит, а мысли ложатся ровно.\nС Новым годом.',
+          ps: 'Самый тихий вечер в году часто оказывается самым важным. Позволь себе никуда не бежать.'
         },
         {
           num: '02',
           title: 'Без лишних слов',
           keyName: 'C maj7',
-          lightMode: 'FROST_CASCADE',
-          lightPattern: 'cascade',
+          modeLabel: 'Волна вниз',
+          lightPattern: 'wave-down',
           colors: ['#7CE8FF', '#B8F2FF', '#FFE694'],
-          starColor: '#E0FAFF',
-          bpm: 70,
-          filterHz: 1850,
+          bpm: 68,
+          filterHz: 1640,
           attack: 0.036,
           decay: 1.95,
           scale: [60, 62, 64, 67, 69, 71, 72, 76],
@@ -3473,31 +3387,27 @@ var qrcode = function() {
             [55, 62, 65, 69, 74]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 0, vel: 0.21 },
             { beat: 0, note: 2, vel: 0.15 },
             { beat: 1, note: 3, vel: 0.17 },
             { beat: 2, note: 1, vel: 0.16 },
             { beat: 3, note: 4, vel: 0.15 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Пусть 2027-й не треплет нервы и вовремя приносит хорошие новости.',
-            'Всё остальное ты и так сделаешь лучше всех.'
-          ],
-          ps: 'Код проверки пройден: год обещает быть в твою пользу.'
+          text: 'Пусть 2027-й не треплет нервы и вовремя приносит хорошие новости.\nВсё остальное ты и так сделаешь лучше всех.',
+          ps: 'Проверка пройдена: прогноз на твой год — твёрдый плюс.'
         },
         {
           num: '03',
           title: 'Чуть проще',
           keyName: 'D min9',
-          lightMode: 'CLAY_PULSE',
-          lightPattern: 'alternate',
+          modeLabel: 'Шахматы',
+          lightPattern: 'checker',
           colors: ['#FF9666', '#FFD17A', '#FF6B7A'],
-          starColor: '#FFD98E',
-          bpm: 74,
-          filterHz: 1920,
-          attack: 0.032,
-          decay: 1.75,
+          bpm: 72,
+          filterHz: 1680,
+          attack: 0.034,
+          decay: 1.8,
           scale: [62, 64, 65, 69, 72, 74, 76, 77],
           chords: [
             [50, 57, 60, 64, 69],
@@ -3506,32 +3416,27 @@ var qrcode = function() {
             [57, 64, 67, 72, 76]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.21 },
+            { beat: 0, note: 0, vel: 0.2 },
             { beat: 0.5, note: 2, vel: 0.15 },
             { beat: 1.5, note: 3, vel: 0.17 },
             { beat: 2.5, note: 1, vel: 0.15 },
             { beat: 3.25, note: 4, vel: 0.14 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Если в январе окажется, что ты не стал новым человеком к понедельнику — выдохни, это нормально.',
-            'Пусть реже ломаются планы, быстрее закрываются скучные задачи и чаще находится повод закрыть ноутбук в шесть.',
-            'А великие подвиги подождут до весны.'
-          ],
-          ps: 'Ну или до следующей весны — дедлайн переносится официально.'
+          text: 'Если в январе окажется, что ты не стал новым человеком к понедельнику — выдохни, это нормально.\nПусть реже ломаются планы, быстрее закрываются скучные задачи и чаще находится повод закрыть ноутбук в шесть.\nА великие подвиги подождут до весны.',
+          ps: 'Ну или до следующей весны — дедлайн официально перенесён без штрафов.'
         },
         {
           num: '04',
           title: 'В своём темпе',
           keyName: 'A min7',
-          lightMode: 'PINE_WAVE',
-          lightPattern: 'wave',
+          modeLabel: 'Волна вверх',
+          lightPattern: 'wave-up',
           colors: ['#96FFD0', '#FFE285', '#7CE0FF'],
-          starColor: '#FFF3B0',
           bpm: 60,
-          filterHz: 1640,
-          attack: 0.055,
-          decay: 2.6,
+          filterHz: 1550,
+          attack: 0.054,
+          decay: 2.55,
           scale: [57, 60, 62, 64, 67, 69, 72, 76],
           chords: [
             [57, 64, 67, 72, 76],
@@ -3546,25 +3451,20 @@ var qrcode = function() {
             { beat: 2.75, note: 3, vel: 0.14 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Этот год не обязан начинаться с рывка.',
-            'Можно идти маленькими шагами, менять маршрут по дороге и останавливаться там, где хочется перевести дух.',
-            'В 2027-м пусть опоры под ногами будет ещё больше.'
-          ],
-          ps: 'Ты уже справился со многим, о чём раньше переживал.'
+          text: 'Этот год не обязан начинаться с рывка.\nМожно идти маленькими шагами, менять маршрут по дороге и останавливаться там, где хочется перевести дух.\nВ 2027-м пусть опоры под ногами будет ещё больше.',
+          ps: 'Оглянись на секунду: ты уже справился со многим, о чём раньше переживал.'
         },
         {
           num: '05',
           title: 'Вперёд, не оглядываясь',
           keyName: 'G maj9',
-          lightMode: 'COPPER_SPARK',
-          lightPattern: 'spark',
+          modeLabel: 'Спираль',
+          lightPattern: 'spiral',
           colors: ['#FFA74F', '#FFE566', '#FF6666'],
-          starColor: '#FFF08A',
-          bpm: 78,
-          filterHz: 1980,
-          attack: 0.03,
-          decay: 1.7,
+          bpm: 76,
+          filterHz: 1700,
+          attack: 0.032,
+          decay: 1.75,
           scale: [67, 69, 71, 74, 76, 78, 79, 83],
           chords: [
             [55, 62, 66, 69, 74],
@@ -3573,7 +3473,7 @@ var qrcode = function() {
             [57, 64, 69, 71, 76]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 0, vel: 0.21 },
             { beat: 0.5, note: 1, vel: 0.15 },
             { beat: 1.0, note: 3, vel: 0.18 },
             { beat: 2.0, note: 2, vel: 0.16 },
@@ -3581,25 +3481,20 @@ var qrcode = function() {
             { beat: 3.5, note: 3, vel: 0.14 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Хватит откладывать то, от чего загораются глаза.',
-            'В 2027-м забирай своё — громко, упрямо и без извинений за масштаб.',
-            'Пусть те, кто сомневался, просто не успевают за твоим шагом.'
-          ],
-          ps: 'Нажми на звезду сверху — пусть салют будет первым знаком.'
+          text: 'Хватит откладывать то, от чего загораются глаза.\nВ 2027-м забирай своё — громко, упрямо и без извинений за масштаб.\nПусть те, кто сомневался, просто не успевают за твоим шагом.',
+          ps: 'Тапни по золотой звезде сверху — пусть этот салют будет первым сигналом.'
         },
         {
           num: '06',
           title: 'Свет на кухне',
           keyName: 'E min9',
-          lightMode: 'HEARTH_GLOW',
-          lightPattern: 'breathe',
+          modeLabel: 'Очаг',
+          lightPattern: 'hearth',
           colors: ['#FFD58A', '#FFA36B', '#FFF5D1'],
-          starColor: '#FFE8A3',
           bpm: 64,
-          filterHz: 1700,
+          filterHz: 1600,
           attack: 0.048,
-          decay: 2.45,
+          decay: 2.4,
           scale: [64, 66, 67, 71, 74, 76, 78, 79],
           chords: [
             [52, 59, 62, 66, 71],
@@ -3608,30 +3503,25 @@ var qrcode = function() {
             [50, 57, 62, 66, 69]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 0, vel: 0.21 },
             { beat: 0.75, note: 2, vel: 0.15 },
             { beat: 1.5, note: 1, vel: 0.16 },
             { beat: 2.25, note: 3, vel: 0.16 },
             { beat: 3.0, note: 4, vel: 0.13 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'За окном мороз рисует узоры, а дома пахнет мандаринами и горячим чаем.',
-            'Пусть в новом году всегда будет место, куда хочется вернуться вечером и где не надо ничего доказывать.',
-            'Береги эти тихие минуты — в них и живёт настоящий год.'
-          ],
-          ps: 'Чайник уже закипел, а за окном точно тихо.'
+          text: 'За окном мороз рисует узоры, а дома пахнет мандаринами и горячим чаем.\nПусть в новом году всегда будет место, куда хочется вернуться вечером и где не надо ничего доказывать.\nБереги эти тихие минуты.\nВ них и живёт настоящий год.',
+          ps: 'Чайник уже на плите, а спешить сегодня точно некуда.'
         },
         {
           num: '07',
           title: 'Короткий тост',
           keyName: 'Bb maj7',
-          lightMode: 'RUBY_WALTZ',
+          modeLabel: 'Вальс 3/4',
           lightPattern: 'waltz',
           colors: ['#FF7582', '#FFD678', '#FFB3BA'],
-          starColor: '#FFE08C',
-          bpm: 68,
-          filterHz: 1820,
+          bpm: 66,
+          filterHz: 1620,
           attack: 0.038,
           decay: 2.1,
           scale: [58, 60, 62, 65, 67, 69, 70, 74],
@@ -3642,31 +3532,26 @@ var qrcode = function() {
             [53, 60, 63, 69, 72]
           ],
           pattern: [
-            { beat: 0, note: 0, vel: 0.22 },
+            { beat: 0, note: 0, vel: 0.21 },
             { beat: 0, note: 3, vel: 0.14 },
             { beat: 1, note: 2, vel: 0.16 },
             { beat: 2, note: 4, vel: 0.16 }
           ],
           beatsPerBar: 3,
-          lines: [
-            'За ясную голову, тёплые разговоры до полуночи и людей, рядом с которыми можно не притворяться.',
-            'За то, чтобы лишнее уходило легко, а важное оставалось надолго.',
-            'До дна — за 2027-й.'
-          ],
-          ps: 'И чтобы утро 1 января было таким же ясным, как этот тост.'
+          text: 'За ясную голову, тёплые разговоры до полуночи и людей, рядом с которыми можно не притворяться.\nЗа то, чтобы лишнее уходило легко, а важное оставалось надолго.\nДо дна — за 2027-й.',
+          ps: 'И чтобы утро 1 января было таким же ясным, как этот короткий тост.'
         },
         {
           num: '08',
           title: 'Право на паузу',
           keyName: 'D maj7',
-          lightMode: 'MIST_BREATH',
-          lightPattern: 'slow',
+          modeLabel: 'Туман',
+          lightPattern: 'mist',
           colors: ['#B3D9FF', '#E6F4FF', '#99FFE0'],
-          starColor: '#EBF7FF',
           bpm: 58,
-          filterHz: 1600,
-          attack: 0.058,
-          decay: 2.75,
+          filterHz: 1520,
+          attack: 0.056,
+          decay: 2.65,
           scale: [62, 64, 66, 69, 71, 73, 74, 78],
           chords: [
             [50, 57, 61, 66, 69],
@@ -3681,24 +3566,19 @@ var qrcode = function() {
             { beat: 3.5, note: 1, vel: 0.13 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Разреши себе в новом году иногда ничего не успевать.',
-            'Не отвечать за минуту, гулять без маршрута и высыпаться без чувства вины.',
-            'Самые точные решения приходят не в спешке, а в тишине.'
-          ],
-          ps: 'Режим «не беспокоить» тоже считается достижением.'
+          text: 'Разреши себе в новом году иногда ничего не успевать.\nНе отвечать за минуту, гулять без маршрута и высыпаться без чувства вины.\nСамые точные решения приходят не в спешке, а в тишине.\nПусть 2027-й будет бережным к твоим силам.',
+          ps: 'Включить режим «не беспокоить» — тоже взрослое решение.'
         },
         {
           num: '09',
           title: 'Первый шаг',
           keyName: 'A maj7',
-          lightMode: 'AURORA_STEP',
+          modeLabel: 'Северное сияние',
           lightPattern: 'aurora',
           colors: ['#69F5EA', '#FFE57A', '#8AFFA8'],
-          starColor: '#B8FFF8',
-          bpm: 76,
-          filterHz: 1940,
-          attack: 0.034,
+          bpm: 74,
+          filterHz: 1680,
+          attack: 0.035,
           decay: 1.85,
           scale: [69, 71, 73, 76, 78, 80, 81, 85],
           chords: [
@@ -3715,25 +3595,20 @@ var qrcode = function() {
             { beat: 3.0, note: 1, vel: 0.16 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'Самое интересное почти всегда начинается с фразы: «Я пока не знаю как, но попробую».',
-            'Пусть в 2027-м хватит любопытства открыть ту самую дверь, на которую давно смотришь.',
-            'А ветер пусть будет в спину.'
-          ],
-          ps: 'Загадай своё слово на год кнопкой [ СЛОВО ] — посмотрим, куда приведёт.'
+          text: 'Самое интересное почти всегда начинается с фразы: «Я пока не знаю как, но попробую».\nПусть в 2027-м у тебя хватит любопытства открыть ту самую дверь, на которую давно смотришь.\nА ветер пусть будет в спину.',
+          ps: 'Нажми [ загадать ] и отправь своё главное слово прямо к звезде.'
         },
         {
           num: '10',
           title: 'За то, что рядом',
           keyName: 'F maj9',
-          lightMode: 'CEDAR_CHIME',
+          modeLabel: 'Перезвон',
           lightPattern: 'chime',
           colors: ['#FFB5A7', '#FFE099', '#FFF1E6'],
-          starColor: '#FFEBAD',
           bpm: 63,
-          filterHz: 1740,
+          filterHz: 1600,
           attack: 0.046,
-          decay: 2.5,
+          decay: 2.45,
           scale: [65, 67, 69, 72, 74, 76, 77, 81],
           chords: [
             [53, 60, 64, 67, 72],
@@ -3749,12 +3624,8 @@ var qrcode = function() {
             { beat: 3.25, note: 4, vel: 0.13 }
           ],
           beatsPerBar: 4,
-          lines: [
-            'В суете редко успеваешь сказать главное вовремя, поэтому скажу сейчас.',
-            'Спасибо за разговоры, поддержку и просто за то, что ты есть в моей жизни.',
-            'С наступающим 2027-м.'
-          ],
-          ps: 'От одного этого любой год становится теплее.'
+          text: 'В суете редко успеваешь сказать главное вовремя, поэтому скажу сейчас.\nСпасибо за разговоры, поддержку и просто за то, что ты есть в моей жизни.\nОт одного этого год уже становится теплее.\nС наступающим 2027-м.',
+          ps: 'Если захочешь перечитать это в середине февраля — ссылка останется рабочей.'
         }
       ];
 
@@ -3807,9 +3678,28 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Non-repeating shuffled deck in localStorage
+       * localStorage helpers (deck + ny2027_wish)
        * --------------------------------------------------------------- */
-      const DECK_KEY = 'ny2027_term_deck_v1';
+      const DECK_KEY = 'ny2027_term_deck_v2';
+      const WISH_KEY = 'ny2027_wish';
+
+      function readSavedWish() {
+        try {
+          const val = window.localStorage.getItem(WISH_KEY);
+          if (typeof val !== 'string') return '';
+          return val.trim().slice(0, 24);
+        } catch {
+          return '';
+        }
+      }
+
+      function writeSavedWish(word) {
+        try {
+          window.localStorage.setItem(WISH_KEY, word.trim().slice(0, 24));
+        } catch {
+          /* ignore */
+        }
+      }
 
       function shuffle(arr) {
         const copy = arr.slice();
@@ -3866,10 +3756,11 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Web Audio API: 10 Motifs + Quiet Winter Ether + Bulb/Spark SFX + Analyser
+       * Web Audio API Synth: Celesta (~1600 Hz LP + Convolver) + Winter Ether (#9) + SFX + Analyser (#7)
        * --------------------------------------------------------------- */
       class TerminalAudio {
-        constructor() {
+        constructor(onNotePulse) {
+          this.onNotePulse = onNotePulse;
           this.ctx = null;
           this.masterGain = null;
           this.filter = null;
@@ -3881,10 +3772,10 @@ var qrcode = function() {
           this.freqData = null;
 
           this.etherGain = null;
-          this.etherSrc = null;
-
           this.activeBus = null;
           this.timerId = null;
+          this.crackleTimer = null;
+
           this.isPlaying = false;
           this.userMuted = false;
           this.pausedByVisibility = false;
@@ -3909,17 +3800,17 @@ var qrcode = function() {
 
           this.filter = this.ctx.createBiquadFilter();
           this.filter.type = 'lowpass';
-          this.filter.frequency.value = 1750;
+          this.filter.frequency.value = 1600;
           this.filter.Q.value = 0.7;
 
           this.dryGain = this.ctx.createGain();
           this.dryGain.gain.value = 0.72;
 
           this.wetGain = this.ctx.createGain();
-          this.wetGain.gain.value = 0.4;
+          this.wetGain.gain.value = 0.42;
 
           this.convolver = this.ctx.createConvolver();
-          this.convolver.buffer = this.createReverbIR(this.ctx, 2.4, 2.8);
+          this.convolver.buffer = this.createReverbIR(this.ctx, 2.5, 2.8);
 
           this.compressor = this.ctx.createDynamicsCompressor();
           this.compressor.threshold.value = -16;
@@ -3964,6 +3855,7 @@ var qrcode = function() {
           return buf;
         }
 
+        /* [#9] Quiet winter ether: soft filtered air + rare gentle crackle */
         setupWinterEther() {
           const ctx = this.ctx;
           const len = ctx.sampleRate * 4;
@@ -3977,7 +3869,7 @@ var qrcode = function() {
             b0 = 0.997 * b0 + white * 0.029;
             b1 = 0.985 * b1 + white * 0.032;
             b2 = 0.95 * b2 + white * 0.048;
-            data[i] = (b0 + b1 + b2) * 0.6;
+            data[i] = (b0 + b1 + b2) * 0.55;
           }
 
           const src = ctx.createBufferSource();
@@ -3986,14 +3878,14 @@ var qrcode = function() {
 
           const bp = ctx.createBiquadFilter();
           bp.type = 'bandpass';
-          bp.frequency.value = 440;
-          bp.Q.value = 1.4;
+          bp.frequency.value = 420;
+          bp.Q.value = 1.5;
 
           const lfo = ctx.createOscillator();
           lfo.type = 'sine';
-          lfo.frequency.value = 0.14;
+          lfo.frequency.value = 0.12;
           const lfoGain = ctx.createGain();
-          lfoGain.gain.value = 150;
+          lfoGain.gain.value = 140;
           lfo.connect(lfoGain);
           lfoGain.connect(bp.frequency);
 
@@ -4006,16 +3898,45 @@ var qrcode = function() {
 
           src.start();
           lfo.start();
-
-          this.etherSrc = src;
           this.etherGain = gain;
+        }
+
+        triggerSoftCrackle() {
+          if (!this.ctx || !this.isPlaying || this.userMuted || document.hidden || this.ctx.state !== 'running') return;
+          if (Math.random() > 0.35) return;
+          const now = this.ctx.currentTime;
+          const len = Math.floor(this.ctx.sampleRate * 0.012);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i += 1) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) * 0.25;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.value = 1800 + Math.random() * 1400;
+          hp.Q.value = 2.0;
+          const g = this.ctx.createGain();
+          g.gain.value = 0.09;
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.compressor);
+          src.start(now);
         }
 
         setEther(on) {
           if (!this.ctx || !this.etherGain) return;
           const now = this.ctx.currentTime;
           this.etherGain.gain.cancelScheduledValues(now);
-          this.etherGain.gain.setTargetAtTime(on ? 0.048 : 0.0001, now, 0.35);
+          this.etherGain.gain.setTargetAtTime(on ? 0.045 : 0.0001, now, 0.35);
+          if (this.crackleTimer) {
+            window.clearInterval(this.crackleTimer);
+            this.crackleTimer = null;
+          }
+          if (on) {
+            this.crackleTimer = window.setInterval(() => this.triggerSoftCrackle(), 1400);
+          }
         }
 
         midiToFreq(midi) {
@@ -4026,40 +3947,54 @@ var qrcode = function() {
           if (!this.ensureContext() || this.userMuted) return;
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(520 + step * 55, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.032, now + 0.004);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-          osc.connect(gain);
-          gain.connect(this.filter);
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + step * 52, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.03, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+          osc.connect(g);
+          g.connect(this.filter);
           osc.start(now);
           osc.stop(now + 0.055);
         }
 
-        playBulbFlicker() {
+        playTypeClick() {
+          if (!this.ctx || this.userMuted || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(840 + Math.random() * 140, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.015, now + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+          osc.connect(g);
+          g.connect(this.filter);
+          osc.start(now);
+          osc.stop(now + 0.022);
+        }
+
+        /* Quiet lamp starter bursts synced to safe <=3Hz faulty bulb flicker */
+        playLampStarter() {
           if (!this.ensureContext() || this.userMuted) return;
           const ctx = this.ctx;
           const now = ctx.currentTime;
-          /* Organic fluorescent starter hum + micro clicks synchronized to 1.55s flicker */
-          const bursts = [0.11, 0.26, 0.51, 0.68, 0.82, 1.01, 1.18, 1.36];
-          bursts.forEach((offset, idx) => {
+          const times = [0.16, 0.68, 1.24, 1.66];
+          times.forEach((offset, idx) => {
             const t = now + offset;
             const osc = ctx.createOscillator();
-            const g = ctx.createGain();
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(idx % 2 === 0 ? 100 : 120, t);
-            const dur = idx === bursts.length - 1 ? 0.16 : 0.065;
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(0.055, t + 0.008);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
             const bp = ctx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 900 + idx * 140;
-            bp.Q.value = 2.2;
-
+            bp.frequency.value = 820 + idx * 130;
+            bp.Q.value = 2.4;
+            const g = ctx.createGain();
+            const dur = idx === times.length - 1 ? 0.14 : 0.075;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.048, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             osc.connect(bp);
             bp.connect(g);
             g.connect(this.compressor);
@@ -4068,17 +4003,17 @@ var qrcode = function() {
           });
         }
 
-        playOrnamentChime(card, indexSeed) {
+        playBell(card, idxSeed, vol) {
           if (!this.ensureContext() || this.userMuted) return;
           const scale = card.scale || [60, 64, 67, 72];
-          const midi = scale[Math.abs(indexSeed) % scale.length] + 12;
+          const midi = scale[Math.abs(idxSeed) % scale.length] + 12;
           const now = this.ctx.currentTime;
           const freq = this.midiToFreq(midi);
 
           const gain = this.ctx.createGain();
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.18, now + 0.014);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+          gain.gain.linearRampToValueAtTime(vol || 0.15, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
 
           const osc = this.ctx.createOscillator();
           osc.type = 'sine';
@@ -4086,9 +4021,9 @@ var qrcode = function() {
 
           const over = this.ctx.createOscillator();
           over.type = 'triangle';
-          over.frequency.setValueAtTime(freq * 1.5, now);
+          over.frequency.setValueAtTime(freq * 2, now);
           const overG = this.ctx.createGain();
-          overG.gain.value = 0.16;
+          overG.gain.value = 0.15;
 
           osc.connect(gain);
           over.connect(overG);
@@ -4097,31 +4032,43 @@ var qrcode = function() {
 
           osc.start(now);
           over.start(now);
-          osc.stop(now + 1.0);
-          over.stop(now + 1.0);
+          osc.stop(now + 0.96);
+          over.stop(now + 0.96);
         }
 
-        playStarBurst(card) {
+        /* Triple chime for tapping the golden star */
+        playTripleChime(card) {
           if (!this.ensureContext() || this.userMuted) return;
-          const scale = card.scale || [60, 64, 67, 71, 72];
+          const scale = card.scale || [60, 64, 67, 72];
           const now = this.ctx.currentTime;
-          [0, 2, 4, 6, 7].forEach((sIdx, i) => {
+          [0, 2, 4].forEach((sIdx, i) => {
             const midi = scale[sIdx % scale.length] + 12;
-            const when = now + i * 0.055;
+            const when = now + i * 0.095;
             const freq = this.midiToFreq(midi);
 
             const g = this.ctx.createGain();
             g.gain.setValueAtTime(0.0001, when);
-            g.gain.linearRampToValueAtTime(0.14, when + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, when + 1.25);
+            g.gain.linearRampToValueAtTime(0.16, when + 0.014);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + 1.35);
 
-            const o = this.ctx.createOscillator();
-            o.type = 'triangle';
-            o.frequency.setValueAtTime(freq, when);
-            o.connect(g);
+            const o1 = this.ctx.createOscillator();
+            o1.type = 'triangle';
+            o1.frequency.setValueAtTime(freq, when);
+
+            const o2 = this.ctx.createOscillator();
+            o2.type = 'sine';
+            o2.frequency.setValueAtTime(freq * 2, when);
+            const g2 = this.ctx.createGain();
+            g2.gain.value = 0.2;
+
+            o1.connect(g);
+            o2.connect(g2);
+            g2.connect(g);
             g.connect(this.filter);
-            o.start(when);
-            o.stop(when + 1.3);
+            o1.start(when);
+            o2.start(when);
+            o1.stop(when + 1.4);
+            o2.stop(when + 1.4);
           });
         }
 
@@ -4158,6 +4105,13 @@ var qrcode = function() {
           oscHarm.start(when);
           oscMain.stop(stopAt);
           oscHarm.stop(stopAt);
+
+          if (this.onNotePulse) {
+            const delayMs = Math.max(0, (when - ctx.currentTime) * 1000);
+            window.setTimeout(() => {
+              if (this.isPlaying && !this.userMuted) this.onNotePulse();
+            }, delayMs);
+          }
         }
 
         fadeOutBus(bus) {
@@ -4189,7 +4143,7 @@ var qrcode = function() {
           }
 
           const now = this.ctx.currentTime;
-          this.filter.frequency.setTargetAtTime(card.filterHz || 1750, now, 0.2);
+          this.filter.frequency.setTargetAtTime(card.filterHz || 1600, now, 0.2);
 
           const bus = this.ctx.createGain();
           bus.gain.setValueAtTime(0.0001, now);
@@ -4283,21 +4237,21 @@ var qrcode = function() {
           }
         }
 
-        getEqualizerString(nowMs) {
+        /* [#7] 5-char live equalizer inside [ звук ▁▃▅▂▄ ] */
+        getEqualizer5(nowMs) {
           const glyphs = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
           if (!this.isPlaying || this.userMuted || !this.analyser || !this.freqData) {
-            return '▁▁▁▁▁▁';
+            return '─────';
           }
           this.analyser.getByteFrequencyData(this.freqData);
-          const bins = [1, 3, 5, 8, 12, 17];
+          const bins = [1, 4, 7, 11, 16];
           let out = '';
           for (let i = 0; i < bins.length; i += 1) {
             const v = this.freqData[bins[i]] || 0;
-            const boosted = Math.min(255, v * 1.45 + (v > 2 ? 18 : 0));
+            const boosted = Math.min(255, v * 1.5 + (v > 2 ? 20 : 0));
             let level = Math.floor((boosted / 256) * glyphs.length);
             if (level === 0 && this.ctx && this.ctx.state === 'running') {
-              /* Soft alive baseline while audio is running between notes */
-              level = Math.round(0.6 + 0.5 * Math.sin(nowMs * 0.005 + i * 1.2));
+              level = Math.round(0.6 + 0.55 * Math.sin(nowMs * 0.0055 + i * 1.3));
             }
             out += glyphs[Math.max(0, Math.min(glyphs.length - 1, level))];
           }
@@ -4334,7 +4288,7 @@ var qrcode = function() {
       }
 
       /* ---------------------------------------------------------------
-       * Single Canvas Engine: [#8] Rare Snow + Sparks + Star Fireworks + Wish Flight
+       * Single Shared Canvas: [#8] Snow + [#6] Sparks & \|/-* Firework + [#4] Wish Flight + [#7] EQ
        * --------------------------------------------------------------- */
       class TerminalFX {
         constructor(canvas, eqEl, audioRef) {
@@ -4358,7 +4312,9 @@ var qrcode = function() {
           if (rmq.addEventListener) {
             rmq.addEventListener('change', () => {
               this.reducedMotion = rmq.matches;
-              this.startLoop();
+              if (this.reducedMotion) {
+                this.ctx.clearRect(0, 0, this.w, this.h);
+              }
             });
           }
 
@@ -4381,43 +4337,62 @@ var qrcode = function() {
             this.snow.push({
               x: Math.random() * this.w,
               y: Math.random() * this.h,
-              vy: 0.16 + Math.random() * 0.24,
-              swayAmp: 0.18 + Math.random() * 0.28,
-              swaySpeed: 0.0006 + Math.random() * 0.0007,
+              vy: 0.16 + Math.random() * 0.22,
+              swayAmp: 0.16 + Math.random() * 0.25,
+              swaySpeed: 0.00055 + Math.random() * 0.00065,
               phase: Math.random() * Math.PI * 2,
               glyph: i % 3 === 0 ? '*' : '.',
               alpha: 0.18 + Math.random() * 0.2,
-              size: i % 3 === 0 ? 13 : 14
+              size: 13
             });
           }
         }
 
-        spawnSparks(x, y, colors, count) {
+        spawnOrnamentSparks(x, y, color) {
           if (this.reducedMotion) return;
-          const glyphs = ['*', '+', '·', '.'];
-          for (let i = 0; i < count; i += 1) {
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-            const speed = 1.0 + Math.random() * 2.6;
+          const glyphs = ['*', '+', '.', '·'];
+          for (let i = 0; i < 11; i += 1) {
+            const angle = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.45;
+            const speed = 0.8 + Math.random() * 2.1;
             this.particles.push({
               x,
               y,
               vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed - 0.5,
-              gravity: 0.045,
+              vy: Math.sin(angle) * speed + 0.2,
+              gravity: 0.055,
               life: 1.0,
-              decay: 0.018 + Math.random() * 0.016,
-              color: colors[i % colors.length],
+              decay: 0.02 + Math.random() * 0.015,
+              color: i % 3 === 0 ? '#FFFFFF' : color,
               glyph: glyphs[i % glyphs.length],
-              size: 11 + Math.floor(Math.random() * 4)
+              size: 12
             });
           }
         }
 
-        spawnFirework(x, y, colors) {
-          this.spawnSparks(x, y, colors.concat(['#FFFFFF']), 26);
+        /* [#6] ASCII firework from \|/-* */
+        spawnStarFirework(x, y, colors) {
+          if (this.reducedMotion) return;
+          const glyphs = ['\\', '|', '/', '-', '*'];
+          const palette = ['#FFD166', '#FFFFFF'].concat(colors);
+          for (let i = 0; i < 28; i += 1) {
+            const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+            const speed = 1.4 + Math.random() * 2.8;
+            this.particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 0.6,
+              gravity: 0.042,
+              life: 1.0,
+              decay: 0.015 + Math.random() * 0.012,
+              color: palette[i % palette.length],
+              glyph: glyphs[i % glyphs.length],
+              size: 13 + (i % 2)
+            });
+          }
         }
 
-        launchWishWord(word, fromX, fromY, toX, toY, starColor, onArrive) {
+        launchWishWord(word, fromX, fromY, toX, toY, onArrive) {
           if (this.reducedMotion) {
             if (onArrive) onArrive();
             return;
@@ -4426,15 +4401,15 @@ var qrcode = function() {
           chars.forEach((ch, idx) => {
             this.wishes.push({
               ch,
-              startX: fromX + (idx - chars.length / 2) * 10,
+              startX: fromX + (idx - chars.length / 2) * 9,
               startY: fromY,
-              ctrlX: (fromX + toX) / 2 + (Math.random() - 0.5) * 90,
-              ctrlY: (fromY + toY) / 2 - 40,
+              ctrlX: (fromX + toX) / 2 + (Math.random() - 0.5) * 96,
+              ctrlY: (fromY + toY) / 2 - 42,
               endX: toX,
               endY: toY,
-              t: -idx * 0.055,
-              speed: 0.022,
-              color: idx % 2 === 0 ? '#42E882' : starColor,
+              t: -idx * 0.05,
+              speed: 0.024,
+              color: idx % 2 === 0 ? '#42E882' : '#FFD166',
               isLast: idx === chars.length - 1,
               onArrive
             });
@@ -4447,10 +4422,10 @@ var qrcode = function() {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
 
-          /* 1. Rare muted green ASCII snow */
-          for (let i = 0; i < this.snow.length; i += 1) {
-            const s = this.snow[i];
-            if (!this.reducedMotion) {
+          /* 1. Rare snow behind tree (disabled in reduced motion) */
+          if (!this.reducedMotion) {
+            for (let i = 0; i < this.snow.length; i += 1) {
+              const s = this.snow[i];
               s.y += s.vy;
               s.x += Math.sin(now * s.swaySpeed + s.phase) * s.swayAmp;
               if (s.y > this.h + 14) {
@@ -4459,13 +4434,13 @@ var qrcode = function() {
               }
               if (s.x < -14) s.x = this.w + 14;
               if (s.x > this.w + 14) s.x = -14;
+              ctx.font = '500 ' + s.size + 'px "IBM Plex Mono", monospace';
+              ctx.fillStyle = 'rgba(90, 154, 114, ' + s.alpha.toFixed(2) + ')';
+              ctx.fillText(s.glyph, s.x, s.y);
             }
-            ctx.font = '500 ' + s.size + 'px "IBM Plex Mono", monospace';
-            ctx.fillStyle = 'rgba(90, 154, 114, ' + s.alpha.toFixed(2) + ')';
-            ctx.fillText(s.glyph, s.x, s.y);
           }
 
-          /* 2. Sparks & Star Fireworks */
+          /* 2. Ornament sparks & Star ASCII fireworks */
           for (let i = this.particles.length - 1; i >= 0; i -= 1) {
             const p = this.particles[i];
             p.x += p.vx;
@@ -4485,7 +4460,7 @@ var qrcode = function() {
             ctx.restore();
           }
 
-          /* 3. Flying Wish Word Letters to Star */
+          /* 3. Flying Wish Word Letters */
           for (let i = this.wishes.length - 1; i >= 0; i -= 1) {
             const w = this.wishes[i];
             w.t += w.speed;
@@ -4507,28 +4482,23 @@ var qrcode = function() {
             ctx.restore();
           }
 
-          /* 4. Live ASCII Mini-Equalizer (~14 fps throttled DOM text update) */
-          if (this.eqEl && now - this.lastEqUpdate > 72) {
+          /* 4. Live 5-char Equalizer inside [ звук ▁▃▅▂▄ ] */
+          if (this.eqEl && now - this.lastEqUpdate > 85) {
             this.lastEqUpdate = now;
-            const eqText = this.audio.getEqualizerString(now);
-            if (this.eqEl.textContent !== eqText) {
-              this.eqEl.textContent = eqText;
+            const eqStr = this.audio.getEqualizer5(now);
+            if (this.eqEl.textContent !== eqStr) {
+              this.eqEl.textContent = eqStr;
             }
           }
         }
 
         startLoop() {
-          if (this.rafId) {
-            window.cancelAnimationFrame(this.rafId);
-            this.rafId = null;
-          }
-          const frame = (t) => {
-            if (!document.hidden) {
-              this.draw(t);
-            }
-            this.rafId = window.requestAnimationFrame(frame);
+          if (this.rafId) window.cancelAnimationFrame(this.rafId);
+          const loop = (t) => {
+            if (!document.hidden) this.draw(t);
+            this.rafId = window.requestAnimationFrame(loop);
           };
-          this.rafId = window.requestAnimationFrame(frame);
+          this.rafId = window.requestAnimationFrame(loop);
         }
       }
 
@@ -4541,37 +4511,49 @@ var qrcode = function() {
 
       const cardStage = document.getElementById('card-stage');
       const termStatus = document.getElementById('term-status');
-      const termEq = document.getElementById('term-eq');
       const termTarget = document.getElementById('term-target');
+      const treeWrap = document.getElementById('tree-wrap');
       const asciiTree = document.getElementById('ascii-tree');
       const launchZone = document.getElementById('launch-zone');
       const openBtn = document.getElementById('open-btn');
+      const msgDivider = document.getElementById('msg-divider');
       const msgZone = document.getElementById('msg-zone');
-      const msgNum = document.getElementById('msg-num');
-      const msgMode = document.getElementById('msg-mode');
-      const msgLines = document.getElementById('msg-lines');
+      const msgHeaderLeft = document.getElementById('msg-header-left');
+      const msgHeaderRight = document.getElementById('msg-header-right');
+      const msgText = document.getElementById('msg-text');
       const msgSignature = document.getElementById('msg-signature');
-      const psBtn = document.getElementById('ps-btn');
-      const psBox = document.getElementById('ps-box');
-      const psText = document.getElementById('ps-text');
-      const wishLog = document.getElementById('wish-log');
-      const wishPanel = document.getElementById('wish-panel');
+      const msgPs = document.getElementById('msg-ps');
+      const msgRmBox = document.getElementById('msg-rm-box');
+      const msgWishSaved = document.getElementById('msg-wish-saved');
+      const wishForm = document.getElementById('wish-form');
       const wishInput = document.getElementById('wish-input');
-      const wishToggleBtn = document.getElementById('wish-toggle-btn');
-      const termControls = document.getElementById('term-controls');
+      const controlsStack = document.getElementById('controls-stack');
+      const psBtn = document.getElementById('ps-btn');
+      const rmBtn = document.getElementById('rm-btn');
+      const wishBtn = document.getElementById('wish-btn');
       const soundBtn = document.getElementById('sound-btn');
+      const soundEq = document.getElementById('sound-eq');
+      const replayBtn = document.getElementById('replay-btn');
       const nextBtn = document.getElementById('next-btn');
-      const resetBtn = document.getElementById('reset-btn');
       const builderView = document.getElementById('builder-view');
 
-      const audio = new TerminalAudio();
-      const fx = new TerminalFX(document.getElementById('fx-canvas'), termEq, audio);
+      let notePulseTimer = null;
+      const audio = new TerminalAudio(() => {
+        if (state.phase < 2 || isReducedMotion()) return;
+        asciiTree.classList.add('is-note-pulse');
+        if (notePulseTimer) window.clearTimeout(notePulseTimer);
+        notePulseTimer = window.setTimeout(() => asciiTree.classList.remove('is-note-pulse'), 140);
+      });
+      const fx = new TerminalFX(document.getElementById('fx-canvas'), soundEq, audio);
       document.addEventListener('visibilitychange', () => audio.handleVisibilityChange());
 
       let ornamentEls = [];
       let starEl = null;
+      let timers = [];
       let lightTimer = null;
-      let phaseTimers = [];
+      let typeTimer = null;
+      let psTypeTimer = null;
+      let rmTimers = [];
       let lightStep = 0;
 
       const state = {
@@ -4585,7 +4567,21 @@ var qrcode = function() {
         customPs: ''
       };
 
-      /* Build interactive 19-char ASCII tree strictly via DOM nodes (zero innerHTML) */
+      function isReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function clearAllTimers() {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers = [];
+        rmTimers.forEach((id) => window.clearTimeout(id));
+        rmTimers = [];
+        if (lightTimer) { window.clearInterval(lightTimer); lightTimer = null; }
+        if (typeTimer) { window.clearTimeout(typeTimer); typeTimer = null; }
+        if (psTypeTimer) { window.clearTimeout(psTypeTimer); psTypeTimer = null; }
+      }
+
+      /* Build 19-char ASCII tree DOM strictly via createElement/createTextNode */
       function buildTreeDOM() {
         asciiTree.textContent = '';
         ornamentEls = [];
@@ -4608,7 +4604,9 @@ var qrcode = function() {
               span.className = 'orn';
               span.dataset.ch = ch;
               span.dataset.row = String(rIdx);
+              span.dataset.col = String(cIdx);
               span.dataset.idx = String(ornamentEls.length);
+              span.dataset.colorIdx = String(ornamentEls.length % 3);
               span.setAttribute('role', 'button');
               span.setAttribute('tabindex', '0');
               span.setAttribute('aria-label', 'Огонёк на ёлке');
@@ -4629,307 +4627,496 @@ var qrcode = function() {
         root.style.setProperty('--orn-a', card.colors[0]);
         root.style.setProperty('--orn-b', card.colors[1]);
         root.style.setProperty('--orn-c', card.colors[2]);
-        root.style.setProperty('--star-color', card.starColor);
         root.style.setProperty('--mode-accent', card.colors[0]);
         root.dataset.preset = card.num;
         root.dataset.key = card.keyName;
-        root.dataset.lightMode = card.lightMode;
+        root.dataset.lightMode = card.lightPattern;
+
+        ornamentEls.forEach((el, idx) => {
+          const cIdx = idx % card.colors.length;
+          el.dataset.colorIdx = String(cIdx);
+          el.style.setProperty('--orn-color', card.colors[cIdx]);
+        });
       }
 
-      function startLightMode(card) {
+      /* [#10] 10 distinct garland lighting modes */
+      function startGarlandMode(card) {
         if (lightTimer) {
           window.clearInterval(lightTimer);
           lightTimer = null;
         }
         ornamentEls.forEach((el) => el.classList.remove('is-dim'));
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (isReducedMotion()) return;
 
         lightStep = 0;
-        const intervalMs = card.lightPattern === 'slow' || card.lightPattern === 'breathe' ? 760
-          : card.lightPattern === 'spark' || card.lightPattern === 'aurora' ? 320
-          : 460;
+        const speedMap = {
+          breathe: 680,
+          'wave-down': 380,
+          checker: 520,
+          'wave-up': 400,
+          spiral: 290,
+          hearth: 580,
+          waltz: 460,
+          mist: 780,
+          aurora: 360,
+          chime: 440
+        };
+        const intervalMs = speedMap[card.lightPattern] || 460;
 
         lightTimer = window.setInterval(() => {
           lightStep += 1;
           ornamentEls.forEach((el, idx) => {
             const row = parseInt(el.dataset.row || '0', 10);
+            const col = parseInt(el.dataset.col || '0', 10);
             let dim = false;
             switch (card.lightPattern) {
-              case 'cascade':
+              case 'breathe':
+                dim = (lightStep % 4) === 0;
+                break;
+              case 'wave-down':
+                dim = ((row - lightStep) & 3) === 0;
+                break;
+              case 'checker':
+                dim = ((idx + lightStep) % 2) === 0;
+                break;
+              case 'wave-up':
                 dim = ((row + lightStep) % 4) === 0;
                 break;
-              case 'alternate':
-                dim = (idx % 2) === (lightStep % 2);
+              case 'spiral':
+                dim = ((row + col + lightStep) % 5) === 0;
                 break;
-              case 'wave':
-                dim = Math.sin((row * 0.7) - lightStep * 0.9) < -0.35;
-                break;
-              case 'spark':
-                dim = ((idx * 7 + lightStep * 3) % 5) === 0;
-                break;
-              case 'breathe':
-                dim = (lightStep % 3) === 0 && (idx % 3) === 0;
+              case 'hearth':
+                dim = ((idx * 3 + lightStep) % 5) === 0;
                 break;
               case 'waltz':
                 dim = (idx % 3) !== (lightStep % 3);
                 break;
-              case 'slow':
+              case 'mist':
                 dim = ((idx + lightStep) % 6) === 0;
                 break;
               case 'aurora':
-                dim = ((row * 2 + idx + lightStep) % 5) < 2;
+                dim = ((row * 2 + col + lightStep) % 5) < 2;
                 break;
               case 'chime':
-                dim = ((idx + lightStep) % 4) === 1;
+                dim = ((idx * 5 + lightStep) % 4) === 1;
                 break;
-              default: /* twinkle */
-                dim = ((idx * 5 + lightStep) % 4) === 0;
-                break;
+              default:
+                dim = ((idx + lightStep) % 4) === 0;
             }
             el.classList.toggle('is-dim', dim);
           });
         }, intervalMs);
       }
 
-      function triggerOrnament(el) {
-        if (state.phase !== 2) return;
+      /* [#6] Find nearest ornament or star within 24px radius on tree tap */
+      const EXTRA_TAP_COLORS = ['#FFD166', '#FF6B7A', '#7CE8FF', '#FFBE5C', '#B8F2FF', '#FFA36B', '#96FFD0'];
+
+      function triggerOrnamentTap(el) {
         const card = CARDS[state.cardIndex];
         const idx = parseInt(el.dataset.idx || '0', 10);
+        const curC = parseInt(el.dataset.colorIdx || '0', 10);
+        const palette = card.colors.concat(EXTRA_TAP_COLORS);
+        const nextC = (curC + 1) % palette.length;
+        const newColor = palette[nextC];
+
+        el.dataset.colorIdx = String(nextC);
+        el.style.setProperty('--orn-color', newColor);
+        el.classList.add('is-lit', 'is-burst');
+        el.classList.remove('is-dim');
+        window.setTimeout(() => el.classList.remove('is-burst'), 260);
+
         const rect = el.getBoundingClientRect();
-        fx.spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, card.colors, 10);
-        audio.playOrnamentChime(card, idx);
-        el.classList.add('is-burst');
-        window.setTimeout(() => el.classList.remove('is-burst'), 280);
+        fx.spawnOrnamentSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, newColor);
+        audio.playBell(card, idx + nextC, 0.16);
       }
 
-      function triggerStar(customStatus) {
-        if (state.phase !== 2 || !starEl) return;
+      function triggerStarTap(customStatus) {
+        if (!starEl) return;
         const card = CARDS[state.cardIndex];
         const rect = starEl.getBoundingClientRect();
-        fx.spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, card.colors.concat([card.starColor]));
-        audio.playStarBurst(card);
+        fx.spawnStarFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, card.colors);
+        audio.playTripleChime(card);
         starEl.classList.add('is-burst');
         window.setTimeout(() => starEl.classList.remove('is-burst'), 420);
-        if (customStatus) {
-          setStatusText(customStatus);
-        } else {
-          setStatusText('> star.burst() // +2027');
-        }
+        termStatus.textContent = customStatus || '> star.burst() // \\|/-* +2027';
       }
 
-      asciiTree.addEventListener('click', (e) => {
-        const target = e.target;
-        if (!(target instanceof HTMLElement)) return;
-        if (target.classList.contains('star')) {
-          triggerStar();
-        } else if (target.classList.contains('orn')) {
-          triggerOrnament(target);
+      treeWrap.addEventListener('click', (e) => {
+        if (state.phase < 2) return;
+        const x = e.clientX;
+        const y = e.clientY;
+        const RADIUS = 24;
+
+        if (starEl) {
+          const sr = starEl.getBoundingClientRect();
+          const sDist = Math.hypot(x - (sr.left + sr.width / 2), y - (sr.top + sr.height / 2));
+          if (sDist <= RADIUS) {
+            triggerStarTap();
+            return;
+          }
+        }
+
+        let nearest = null;
+        let bestDist = RADIUS;
+        for (let i = 0; i < ornamentEls.length; i += 1) {
+          const r = ornamentEls[i].getBoundingClientRect();
+          const dist = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+          if (dist <= bestDist) {
+            bestDist = dist;
+            nearest = ornamentEls[i];
+          }
+        }
+        if (nearest) {
+          triggerOrnamentTap(nearest);
         }
       });
 
       asciiTree.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (state.phase < 2 || (e.key !== 'Enter' && e.key !== ' ')) return;
         const target = e.target;
         if (!(target instanceof HTMLElement)) return;
         if (target.classList.contains('star')) {
           e.preventDefault();
-          triggerStar();
+          triggerStarTap();
         } else if (target.classList.contains('orn')) {
           e.preventDefault();
-          triggerOrnament(target);
+          triggerOrnamentTap(target);
         }
       });
 
-      function clearPhaseTimers() {
-        phaseTimers.forEach((id) => window.clearTimeout(id));
-        phaseTimers = [];
-      }
-
-      function setStatusText(text) {
-        termStatus.textContent = text;
-      }
-
-      function setRm2026Status(step) {
-        termStatus.textContent = '';
-        if (step === 0) {
-          termStatus.appendChild(document.createTextNode('> rm -rf 2026/ ...'));
-        } else if (step === 1) {
-          termStatus.appendChild(document.createTextNode('> rm '));
-          const old = document.createElement('span');
-          old.className = 'old-year';
-          old.textContent = '2026';
-          termStatus.appendChild(old);
-          termStatus.appendChild(document.createTextNode(' → '));
-          const yr = document.createElement('strong');
-          yr.textContent = '2027';
-          termStatus.appendChild(yr);
-          termStatus.appendChild(document.createTextNode(' [OK]'));
-        }
+      function setPhase(p) {
+        state.phase = p;
+        cardStage.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3', 'is-flickering');
+        cardStage.classList.add('phase-' + p);
       }
 
       function updateSoundUI(isOn) {
         soundBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-        soundBtn.textContent = isOn ? '[ ЗВУК: ВКЛ ]' : '[ ЗВУК: ВЫКЛ ]';
-        termEq.classList.toggle('is-muted', !isOn);
-      }
-
-      function renderMessageContent() {
-        const card = CARDS[state.cardIndex];
-        applyCardPalette(card);
-
-        msgNum.textContent = '№ ' + card.num + ' / 10 · 2027';
-        msgMode.textContent = card.lightMode + ' · ' + card.keyName;
-        nextBtn.hidden = state.isPersonal;
-
-        /* Strictly textContent for all message lines (XSS-safe) */
-        msgLines.textContent = '';
-        const lines = state.customText
-          ? state.customText.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean)
-          : card.lines;
-
-        lines.forEach((line, idx) => {
-          const p = document.createElement('p');
-          p.className = 'msg-line';
-          p.style.setProperty('--i', String(idx));
-          p.textContent = line;
-          msgLines.appendChild(p);
-        });
-
-        msgSignature.textContent = state.from ? '— ' + state.from : '';
-
-        psText.textContent = state.customPs || card.ps;
-        psBox.hidden = true;
-        psBtn.setAttribute('aria-expanded', 'false');
-        psBtn.textContent = '[ P.S. ]';
-
-        msgZone.scrollTop = 0;
-
-        if (state.phase === 2) {
-          window.requestAnimationFrame(() => {
-            msgLines.querySelectorAll('.msg-line').forEach((el) => el.classList.add('is-visible'));
-          });
+        if (!isOn) {
+          soundEq.textContent = '─────';
         }
       }
 
-      function setPhaseClass(p) {
-        state.phase = p;
-        cardStage.classList.remove('phase-0', 'phase-1', 'phase-2', 'is-flickering');
-        cardStage.classList.add('phase-' + p);
+      function renderSavedWishLine() {
+        const saved = readSavedWish();
+        if (saved) {
+          msgWishSaved.hidden = false;
+          msgWishSaved.textContent = '> звезда хранит: ' + saved;
+        } else {
+          msgWishSaved.hidden = true;
+          msgWishSaved.textContent = '';
+        }
       }
 
-      function runLaunchSequence() {
+      function getCurrentPsText() {
+        if (state.customText) {
+          return state.customPs ? state.customPs : '';
+        }
+        return state.customPs || CARDS[state.cardIndex].ps;
+      }
+
+      function shouldShowPsButton() {
+        /* Hide [ P.S. ] when custom text is provided WITHOUT custom P.S. */
+        if (state.customText && !state.customPs) return false;
+        return Boolean(getCurrentPsText());
+      }
+
+      /* Phase 0 -> Phase 1 -> Phase 2 -> Phase 3 */
+      function runSequence() {
         if (state.phase !== 0) return;
-        clearPhaseTimers();
+        clearAllTimers();
         audio.ensureContext();
 
         const card = CARDS[state.cardIndex];
         applyCardPalette(card);
 
-        /* Phase 1: fast ~0.5s load bar + ~1.55s faulty-bulb green tree flicker (~2.2-2.4s total, NO CRT warm-up) */
-        setPhaseClass(1);
-        launchZone.hidden = true;
+        /* Reset lights to unlit */
+        if (starEl) starEl.classList.remove('is-lit');
+        ornamentEls.forEach((el) => el.classList.remove('is-lit', 'is-dim'));
 
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) {
-          setStatusText('> load tree.ascii [▓▓▓▓▓▓▓▓▓▓] 100%');
+        setPhase(1);
+        launchZone.hidden = true;
+        msgDivider.hidden = true;
+        msgZone.hidden = true;
+        controlsStack.hidden = true;
+        wishForm.hidden = true;
+
+        if (isReducedMotion()) {
+          termStatus.textContent = '> load tree.ascii [▓▓▓▓▓▓▓▓▓▓] 100%';
           cardStage.classList.add('is-flickering');
-          phaseTimers.push(window.setTimeout(() => enterPhase2(), 320));
+          timers.push(window.setTimeout(() => startPhase2(true), 120));
           return;
         }
 
-        const loadSteps = [
-          { ms: 0,   bar: '▓▓░░░░░░░░', pct: '20%' },
-          { ms: 130, bar: '▓▓▓▓▓░░░░░', pct: '50%' },
-          { ms: 260, bar: '▓▓▓▓▓▓▓▓░░', pct: '80%' },
-          { ms: 420, bar: '▓▓▓▓▓▓▓▓▓▓', pct: '100%' }
+        /* Phase 1 (~2.4s): fast load bar (~0.5s) + safe faulty-bulb flicker (~1.85s) */
+        const bars = [
+          { ms: 0,   txt: '> load tree.ascii [▓▓░░░░░░░░] 20%' },
+          { ms: 130, txt: '> load tree.ascii [▓▓▓▓▓░░░░░] 50%' },
+          { ms: 260, txt: '> load tree.ascii [▓▓▓▓▓▓▓▓░░] 80%' },
+          { ms: 400, txt: '> load tree.ascii [▓▓▓▓▓▓▓▓▓▓] 100%' }
         ];
-
-        loadSteps.forEach((st, idx) => {
-          phaseTimers.push(window.setTimeout(() => {
-            setStatusText('> load tree.ascii [' + st.bar + '] ' + st.pct);
+        bars.forEach((b, idx) => {
+          timers.push(window.setTimeout(() => {
+            termStatus.textContent = b.txt;
             audio.playLoadTick(idx);
-          }, st.ms));
+          }, b.ms));
         });
 
-        /* Faulty bulb flicker begins at ~520ms, lasts 1550ms -> finishes around ~2.1s */
-        phaseTimers.push(window.setTimeout(() => {
-          setStatusText('> ignite phosphor.green ...');
+        timers.push(window.setTimeout(() => {
+          termStatus.textContent = '> ignite phosphor.green ...';
           cardStage.classList.add('is-flickering');
-          audio.playBulbFlicker();
-        }, 520));
+          audio.playLampStarter();
+        }, 480));
 
-        /* rm 2026 -> 2027 transition + colored lights & music at ~2.25s */
-        phaseTimers.push(window.setTimeout(() => {
-          setRm2026Status(0);
-        }, 1980));
-
-        phaseTimers.push(window.setTimeout(() => {
-          enterPhase2();
-        }, 2320));
+        timers.push(window.setTimeout(() => {
+          startPhase2(false);
+        }, 2380));
       }
 
-      function enterPhase2() {
+      /* Phase 2 (~2s): golden star #FFD166 first, then sequential ornaments with bells, then garland + music */
+      function startPhase2(instant) {
         const card = CARDS[state.cardIndex];
-        setPhaseClass(2);
-        setRm2026Status(1);
+        setPhase(2);
 
-        msgZone.hidden = false;
-        termControls.hidden = false;
-        wishPanel.hidden = true;
-        wishToggleBtn.setAttribute('aria-expanded', 'false');
-
-        renderMessageContent();
-        startLightMode(card);
-        audio.start(card);
-        updateSoundUI(true);
-
-        if (starEl) {
-          const rect = starEl.getBoundingClientRect();
-          fx.spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, [card.starColor, card.colors[0]], 12);
+        if (instant) {
+          if (starEl) starEl.classList.add('is-lit');
+          ornamentEls.forEach((el) => el.classList.add('is-lit'));
+          audio.start(card);
+          updateSoundUI(true);
+          startPhase3(true);
+          return;
         }
-        liveStatus.textContent = 'Ёлка зажжена. Послание ' + card.num + ', режим ' + card.lightMode;
+
+        termStatus.textContent = '> ignite star.gold ...';
+        if (starEl) {
+          starEl.classList.add('is-lit');
+          const sr = starEl.getBoundingClientRect();
+          fx.spawnOrnamentSparks(sr.left + sr.width / 2, sr.top + sr.height / 2, '#FFD166');
+          audio.playBell(card, 7, 0.16);
+        }
+
+        const totalOrns = ornamentEls.length;
+        const stepMs = Math.max(42, Math.floor(1480 / Math.max(1, totalOrns)));
+        ornamentEls.forEach((el, idx) => {
+          timers.push(window.setTimeout(() => {
+            el.classList.add('is-lit');
+            if (idx % 3 === 0) {
+              audio.playBell(card, idx, 0.085);
+            }
+          }, 260 + idx * stepMs));
+        });
+
+        timers.push(window.setTimeout(() => {
+          termStatus.textContent = '> mode: ' + card.modeLabel + ' (' + card.keyName + ')';
+          startGarlandMode(card);
+          audio.start(card);
+          updateSoundUI(true);
+          startPhase3(false);
+        }, 1920));
+      }
+
+      /* Phase 3: divider, header, ~30ms/char typewriter with █ cursor, then 2 quiet control rows */
+      function startPhase3(instant) {
+        const card = CARDS[state.cardIndex];
+        setPhase(3);
+
+        msgDivider.hidden = false;
+        msgZone.hidden = false;
+        msgPs.hidden = true;
+        msgPs.textContent = '';
+        msgRmBox.hidden = true;
+        msgRmBox.textContent = '';
+        psBtn.setAttribute('aria-expanded', 'false');
+        psBtn.textContent = '[ P.S. ]';
+        wishForm.hidden = true;
+        wishBtn.setAttribute('aria-expanded', 'false');
+
+        msgHeaderLeft.textContent = state.to
+          ? ':: для ' + state.to
+          : '> msg #' + card.num + '/10';
+        msgHeaderRight.textContent = card.modeLabel + ' · ' + card.keyName;
+
+        const fullText = state.customText ? state.customText : card.text;
+
+        msgSignature.hidden = true;
+        msgSignature.textContent = state.from ? '── от: ' + state.from : '';
+        msgWishSaved.hidden = true;
+        controlsStack.hidden = true;
+        msgZone.scrollTop = 0;
+
+        function finishTyping() {
+          msgText.textContent = fullText;
+          if (state.from) msgSignature.hidden = false;
+          renderSavedWishLine();
+
+          psBtn.hidden = !shouldShowPsButton();
+          nextBtn.hidden = state.isPersonal;
+          controlsStack.hidden = false;
+          liveStatus.textContent = 'Послание ' + card.num + ' готово.';
+        }
+
+        if (instant || isReducedMotion()) {
+          finishTyping();
+          return;
+        }
+
+        let pos = 0;
+        const textNode = document.createTextNode('');
+        const cursor = document.createElement('span');
+        cursor.className = 'type-cursor';
+        cursor.textContent = '█';
+
+        msgText.textContent = '';
+        msgText.appendChild(textNode);
+        msgText.appendChild(cursor);
+
+        const stepChar = () => {
+          pos += 1;
+          textNode.nodeValue = fullText.slice(0, pos);
+          if (pos % 3 === 0) audio.playTypeClick();
+          msgZone.scrollTop = msgZone.scrollHeight;
+
+          if (pos < fullText.length) {
+            const ch = fullText[pos - 1];
+            const delay = ch === '\n' ? 110 : (ch === '.' || ch === '—') ? 55 : 28;
+            typeTimer = window.setTimeout(stepChar, delay);
+          } else {
+            typeTimer = window.setTimeout(finishTyping, 160);
+          }
+        };
+
+        typeTimer = window.setTimeout(stepChar, 80);
+      }
+
+      /* [#3] [ P.S. ] typewriter append under message */
+      function togglePs() {
+        const psVal = getCurrentPsText();
+        if (!psVal) return;
+
+        if (!msgPs.hidden) {
+          if (psTypeTimer) { window.clearTimeout(psTypeTimer); psTypeTimer = null; }
+          msgPs.hidden = true;
+          msgPs.textContent = '';
+          psBtn.setAttribute('aria-expanded', 'false');
+          psBtn.textContent = '[ P.S. ]';
+          return;
+        }
+
+        msgPs.hidden = false;
+        psBtn.setAttribute('aria-expanded', 'true');
+        psBtn.textContent = '[ скрыть P.S. ]';
+
+        const full = 'P.S. ' + psVal;
+        if (isReducedMotion()) {
+          msgPs.textContent = full;
+          msgZone.scrollTop = msgZone.scrollHeight;
+          return;
+        }
+
+        let pos = 0;
+        const tNode = document.createTextNode('');
+        const cur = document.createElement('span');
+        cur.className = 'type-cursor';
+        cur.textContent = '█';
+        msgPs.textContent = '';
+        msgPs.appendChild(tNode);
+        msgPs.appendChild(cur);
+
+        const nextChar = () => {
+          pos += 1;
+          tNode.nodeValue = full.slice(0, pos);
+          if (pos % 3 === 0) audio.playTypeClick();
+          msgZone.scrollTop = msgZone.scrollHeight;
+          if (pos < full.length) {
+            psTypeTimer = window.setTimeout(nextChar, 26);
+          } else {
+            msgPs.textContent = full;
+          }
+        };
+        psTypeTimer = window.setTimeout(nextChar, 40);
+      }
+
+      /* [#5] [ 2026→2027 ]: progress bar, dissolve 2026 into dots, assemble 2027 ✓ */
+      function run2026To2027() {
+        rmTimers.forEach((id) => window.clearTimeout(id));
+        rmTimers = [];
+        msgRmBox.hidden = false;
+
+        const frames = [
+          { ms: 0,    txt: '> rm 2026  [▓▓░░░░░░░░]  2026' },
+          { ms: 200,  txt: '> rm 2026  [▓▓▓▓▓░░░░░]  2·2·' },
+          { ms: 420,  txt: '> rm 2026  [▓▓▓▓▓▓▓░░░]  ····' },
+          { ms: 650,  txt: '> init     [▓▓▓▓▓▓▓▓▓░]  ·2·7' },
+          { ms: 900,  txt: '> ready    [▓▓▓▓▓▓▓▓▓▓]  2027 ✓' }
+        ];
+
+        if (isReducedMotion()) {
+          msgRmBox.textContent = '> ready    [▓▓▓▓▓▓▓▓▓▓]  2027 ✓';
+          termStatus.textContent = '> 2026 → 2027 ✓';
+          msgZone.scrollTop = msgZone.scrollHeight;
+          return;
+        }
+
+        frames.forEach((f, idx) => {
+          rmTimers.push(window.setTimeout(() => {
+            msgRmBox.textContent = f.txt;
+            msgZone.scrollTop = msgZone.scrollHeight;
+            audio.playLoadTick(idx);
+            if (idx === frames.length - 1) {
+              termStatus.textContent = '> 2026 → 2027 ✓';
+              if (starEl) {
+                const sr = starEl.getBoundingClientRect();
+                fx.spawnOrnamentSparks(sr.left + sr.width / 2, sr.top + sr.height / 2, '#42E882');
+              }
+            }
+          }, f.ms));
+        });
       }
 
       function resetToPhase0() {
-        clearPhaseTimers();
-        if (lightTimer) {
-          window.clearInterval(lightTimer);
-          lightTimer = null;
-        }
+        clearAllTimers();
         audio.stop();
         updateSoundUI(false);
 
-        setPhaseClass(0);
+        setPhase(0);
+        if (starEl) starEl.classList.remove('is-lit');
+        ornamentEls.forEach((el) => el.classList.remove('is-lit', 'is-dim'));
+
         launchZone.hidden = false;
+        msgDivider.hidden = true;
         msgZone.hidden = true;
-        termControls.hidden = true;
-        wishPanel.hidden = true;
-        wishLog.hidden = true;
-        wishLog.textContent = '';
+        controlsStack.hidden = true;
+        wishForm.hidden = true;
 
         termStatus.textContent = '';
         termStatus.appendChild(document.createTextNode('> system: '));
-        const strong = document.createElement('strong');
-        strong.textContent = '2027 ready';
-        termStatus.appendChild(strong);
+        const st = document.createElement('strong');
+        st.textContent = '2027 ready';
+        termStatus.appendChild(st);
 
         openBtn.focus({ preventScroll: true });
       }
 
       function switchToAnotherCard() {
-        if (state.isPersonal || state.phase !== 2) return;
+        if (state.isPersonal || state.phase !== 3) return;
+        if (typeTimer) { window.clearTimeout(typeTimer); typeTimer = null; }
+        if (psTypeTimer) { window.clearTimeout(psTypeTimer); psTypeTimer = null; }
+
         state.cardIndex = drawNextCardIndex(state.cardIndex);
         const card = CARDS[state.cardIndex];
-        renderMessageContent();
-        startLightMode(card);
-        setStatusText('> mode: ' + card.lightMode + ' (' + card.keyName + ')');
+        applyCardPalette(card);
+        if (starEl) starEl.classList.add('is-lit');
+        ornamentEls.forEach((el) => el.classList.add('is-lit'));
+        startGarlandMode(card);
+        termStatus.textContent = '> mode: ' + card.modeLabel + ' (' + card.keyName + ')';
+
         if (!audio.userMuted) {
           audio.start(card);
           updateSoundUI(true);
         } else {
           audio.currentCard = card;
         }
-        liveStatus.textContent = 'Послание ' + card.num + ': ' + card.title + ' (' + card.keyName + ')';
+        startPhase3(false);
       }
 
       function initCardMode() {
@@ -4974,8 +5161,8 @@ var qrcode = function() {
         resetToPhase0();
       }
 
-      /* Card mode event listeners */
-      openBtn.addEventListener('click', runLaunchSequence);
+      /* Card event bindings */
+      openBtn.addEventListener('click', runSequence);
 
       document.addEventListener('keydown', (e) => {
         if (state.mode !== 'card' || state.phase !== 0) return;
@@ -4984,8 +5171,48 @@ var qrcode = function() {
             return;
           }
           e.preventDefault();
-          runLaunchSequence();
+          runSequence();
         }
+      });
+
+      psBtn.addEventListener('click', togglePs);
+      rmBtn.addEventListener('click', run2026To2027);
+
+      wishBtn.addEventListener('click', () => {
+        const willShow = wishForm.hidden;
+        wishForm.hidden = !willShow;
+        wishBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+        if (willShow) {
+          wishInput.value = '';
+          wishInput.focus();
+        }
+      });
+
+      wishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const word = wishInput.value.trim().slice(0, 24);
+        if (!word) return;
+
+        const inRect = wishInput.getBoundingClientRect();
+        const starRect = starEl ? starEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 80, width: 10, height: 10 };
+
+        wishForm.hidden = true;
+        wishBtn.setAttribute('aria-expanded', 'false');
+        wishInput.value = '';
+        writeSavedWish(word);
+
+        fx.launchWishWord(
+          word,
+          inRect.left + inRect.width / 2,
+          inRect.top,
+          starRect.left + starRect.width / 2,
+          starRect.top + starRect.height / 2,
+          () => {
+            triggerStarTap('> wish saved: «' + word + '» → 2027');
+            renderSavedWishLine();
+            msgZone.scrollTop = msgZone.scrollHeight;
+          }
+        );
       });
 
       soundBtn.addEventListener('click', () => {
@@ -4994,57 +5221,8 @@ var qrcode = function() {
         updateSoundUI(!nextMuted);
       });
 
+      replayBtn.addEventListener('click', resetToPhase0);
       nextBtn.addEventListener('click', switchToAnotherCard);
-      resetBtn.addEventListener('click', resetToPhase0);
-
-      psBtn.addEventListener('click', () => {
-        const willOpen = psBox.hidden;
-        psBox.hidden = !willOpen;
-        psBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        psBtn.textContent = willOpen ? '[ СКРЫТЬ P.S. ]' : '[ P.S. ]';
-        if (willOpen) {
-          msgZone.scrollTop = msgZone.scrollHeight;
-        }
-      });
-
-      wishToggleBtn.addEventListener('click', () => {
-        const willOpen = wishPanel.hidden;
-        wishPanel.hidden = !willOpen;
-        wishToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) {
-          wishInput.value = '';
-          wishInput.focus();
-        }
-      });
-
-      wishPanel.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const word = wishInput.value.trim().slice(0, 28);
-        if (!word) return;
-
-        const inRect = wishInput.getBoundingClientRect();
-        const starRect = starEl ? starEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 80, width: 10, height: 10 };
-        const card = CARDS[state.cardIndex];
-
-        wishPanel.hidden = true;
-        wishToggleBtn.setAttribute('aria-expanded', 'false');
-        wishInput.value = '';
-
-        fx.launchWishWord(
-          word,
-          inRect.left + inRect.width / 2,
-          inRect.top,
-          starRect.left + starRect.width / 2,
-          starRect.top + starRect.height / 2,
-          card.starColor,
-          () => {
-            triggerStar('> wish accepted: «' + word + '» → 2027');
-            wishLog.hidden = false;
-            wishLog.textContent = '> загадано на 2027: «' + word + '»';
-            msgZone.scrollTop = msgZone.scrollHeight;
-          }
-        );
-      });
 
       window.addEventListener('hashchange', () => {
         if (state.mode !== 'card') return;
@@ -5052,7 +5230,7 @@ var qrcode = function() {
       });
 
       /* ---------------------------------------------------------------
-       * Hidden Creator Mode (?create=1) with Local Offline QR Generator
+       * Hidden Creator Mode (?create=1) + Local Offline QR (qrcode-generator)
        * --------------------------------------------------------------- */
       function initBuilderMode() {
         state.mode = 'builder';
@@ -5086,7 +5264,7 @@ var qrcode = function() {
         CARDS.forEach((card, idx) => {
           const opt = document.createElement('option');
           opt.value = String(idx);
-          opt.textContent = card.num + ' · ' + card.title + ' · ' + card.keyName + ' · ' + card.lightMode;
+          opt.textContent = card.num + ' · ' + card.title + ' · ' + card.keyName + ' · ' + card.modeLabel;
           selectPreset.appendChild(opt);
         });
 
@@ -5099,11 +5277,9 @@ var qrcode = function() {
             to: inputTo.value.trim().slice(0, 80),
             from: inputFrom.value.trim().slice(0, 80),
             preset: presetIdx,
-            text: inputText.value.trim().slice(0, 2000)
+            text: inputText.value.trim().slice(0, 2000),
+            ps: inputPs.value.trim().slice(0, 160)
           };
-          const psVal = inputPs.value.trim().slice(0, 160);
-          if (psVal) payload.ps = psVal;
-
           const code = encodePayload(payload);
           const base = window.location.origin === 'null'
             ? window.location.href.split('?')[0].split('#')[0]
@@ -5161,7 +5337,8 @@ var qrcode = function() {
           const idx = Math.max(0, Math.min(CARDS.length - 1, parseInt(selectPreset.value, 10) || 0));
           const card = CARDS[idx];
           applyCardPalette(card);
-          presetSummary.textContent = '> ' + card.bpm + ' BPM · свет ' + card.lightMode + ' · «' + card.lines[0] + '»';
+          const firstLine = card.text.split('\n')[0];
+          presetSummary.textContent = '> ' + card.bpm + ' BPM · свет «' + card.modeLabel + '» · ' + firstLine;
 
           const url = buildPersonalUrl();
           openPreviewLink.href = url;
@@ -5191,13 +5368,13 @@ var qrcode = function() {
             audio.stop();
             previewPlaying = false;
             previewAudioBtn.setAttribute('aria-pressed', 'false');
-            previewAudioBtn.textContent = '[ ПОСЛУШАТЬ ]';
+            previewAudioBtn.textContent = '[ тест звука ]';
           } else {
             const idx = parseInt(selectPreset.value, 10) || 0;
             audio.start(CARDS[idx]);
             previewPlaying = true;
             previewAudioBtn.setAttribute('aria-pressed', 'true');
-            previewAudioBtn.textContent = '[ СТОП ]';
+            previewAudioBtn.textContent = '[ стоп ]';
           }
         });
 
@@ -5207,7 +5384,7 @@ var qrcode = function() {
               await navigator.clipboard.writeText(text);
               return true;
             } catch {
-              /* fallback below */
+              /* fallback */
             }
           }
           const ta = document.createElement('textarea');
@@ -5235,11 +5412,11 @@ var qrcode = function() {
 
           const copied = await copyToClipboard(url);
           resultStatus.textContent = copied ? '> ССЫЛКА СКОПИРОВАНА' : '> ГОТОВАЯ ССЫЛКА (СКОПИРУЙ ВРУЧНУЮ)';
-          copyLabel.textContent = copied ? '[ СКОПИРОВАНО ]' : '[ ССЫЛКА ГОТОВА ]';
+          copyLabel.textContent = copied ? '[ скопировано ]' : '[ ссылка готова ]';
 
           if (copyResetTimer) window.clearTimeout(copyResetTimer);
           copyResetTimer = window.setTimeout(() => {
-            copyLabel.textContent = '[ СКОПИРОВАТЬ ССЫЛКУ ]';
+            copyLabel.textContent = '[ скопировать ссылку ]';
           }, 2600);
         });
 
@@ -5247,7 +5424,7 @@ var qrcode = function() {
           const willShow = qrBox.hidden;
           qrBox.hidden = !willShow;
           toggleQrBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
-          toggleQrLabel.textContent = willShow ? 'Скрыть QR' : 'Показать QR';
+          toggleQrLabel.textContent = willShow ? '[ скрыть QR ]' : '[ показать QR ]';
           if (willShow) {
             renderQrCode(buildPersonalUrl());
           }
